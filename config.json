@@ -45,7 +45,7 @@
   "keep_history_days": 180,
   "site_url": "https://koicks.github.io/yhz-flight-deals/",
   "alerts": {
-    "min_pct": 40,
+    "min_pct": 50,
     "_comment": "Recipients and mail login live in GitHub secrets ALERT_TO, SMTP_USERNAME, SMTP_PASSWORD (optional SMTP_HOST, SMTP_PORT). Never put them in this file: the repo is public."
   }
 }

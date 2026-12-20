@@ -91,7 +91,7 @@ def build_email(deals: list[dict], site_url: str, origin: str) -> EmailMessage:
     msg.add_alternative(f"""<div style="font-family:Arial,sans-serif;max-width:560px;color:#0e1b24">
       <div style="background:#0b3954;color:#fff;padding:14px 18px;font-size:20px;font-weight:700">
         <span style="background:#ff5e3a;padding:0 6px;border-radius:4px">{html.escape(origin)}</span> Flight Deals</div>
-      <p>New deal{'s' if len(deals) > 1 else ''} from Halifax at 40% or more off the usual price:</p>
+      <p>New deal{'s' if len(deals) > 1 else ''} from Halifax, well under the usual price:</p>
       <table style="width:100%;border-collapse:collapse">{''.join(rows)}</table>
       <p><a href="{html.escape(site_url)}" style="color:#0b3954;font-weight:700">See all deals</a></p>
       <p style="color:#5d6673;font-size:12px">Prices change fast. Confirm on Google Flights before booking.</p></div>""",

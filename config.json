@@ -36,7 +36,7 @@
   ],
   "price_checks_per_run": 3,
   "deal_rules": {
-    "deal_min_pct": 25,
+    "deal_min_pct": 20,
     "history_min_days": 5,
     "history_window_days": 60
   },

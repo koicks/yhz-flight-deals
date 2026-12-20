@@ -8,7 +8,7 @@ Cheap flights out of Halifax Stanfield (YHZ), found daily from Google Flights da
 2. **Price checks (3 a day).** [Google Flights](https://serpapi.com/google-flights-api) searches on routes we haven't checked in 2 weeks, nonstops first. Google returns its typical price range and ~2 months of daily price history for that trip.
 3. **History.** The cheapest price per destination and trip length is saved every day in `data/history.json` (kept 180 days).
 4. **Usual price.** The median of our own history once a route has 5+ days of it; before that, the median of Google's price history; failing that, the middle of Google's typical range.
-5. **Deals.** A fare is a deal only when it is **at least 25% under its usual price** and, if Google gave a typical range, **below the bottom of it**. Only deals are shown on the site.
+5. **Deals.** A fare is a deal only when it is **at least 20% under its usual price** and, if Google gave a typical range, **below the bottom of it**. Only deals are shown on the site.
 6. **Website.** `docs/index.html` groups deals by continent (nonstop deals, biggest discounts, cheapest by month, weekend getaways, week-long trips), with a nonstop-only switch and a search.
 
 Budget: 7 searches a day, roughly 217 a month, inside SerpApi's free 250. Before each run the scanner asks SerpApi (free call) how many searches are left and when the plan renews, and spreads what's left evenly over the remaining days, so it slows down instead of running out. If nothing is left, it skips searching and just rebuilds the page from saved data. A local cap (`monthly_search_cap` in `config.json`) is a backup if the account check fails.

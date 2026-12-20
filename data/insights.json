@@ -1,0 +1,11 @@
+{
+ "SFO|1 week": {
+  "lowest_price": 398,
+  "price_level": "low",
+  "typical_low": 570,
+  "typical_high": 1100,
+  "checked": "2026-12-20",
+  "depart": "2027-01-24",
+  "return": "2027-01-31"
+ }
+}

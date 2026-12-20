@@ -1,0 +1,1236 @@
+{
+ "routes": {
+  "YYZ|weekend": {
+   "city": "Toronto",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 183
+   }
+  },
+  "YYZ|1 week": {
+   "city": "Toronto",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 213
+   }
+  },
+  "YYZ|2 weeks": {
+   "city": "Toronto",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 213
+   }
+  },
+  "YUL|1 week": {
+   "city": "Montreal",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 307
+   }
+  },
+  "YUL|2 weeks": {
+   "city": "Montreal",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 307
+   }
+  },
+  "YUL|weekend": {
+   "city": "Montreal",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 322
+   }
+  },
+  "FLL|1 week": {
+   "city": "Miami",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 344
+   }
+  },
+  "FLL|2 weeks": {
+   "city": "Miami",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 350
+   }
+  },
+  "YHU|1 week": {
+   "city": "Montreal",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 352
+   }
+  },
+  "SEA|1 week": {
+   "city": "Seattle",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 371
+   }
+  },
+  "SEA|weekend": {
+   "city": "Seattle",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 371
+   }
+  },
+  "SFO|1 week": {
+   "city": "San Francisco",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 398
+   }
+  },
+  "SFO|weekend": {
+   "city": "San Francisco",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 398
+   }
+  },
+  "FLL|weekend": {
+   "city": "Miami",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 408
+   }
+  },
+  "YYT|1 week": {
+   "city": "St. John's",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 413
+   }
+  },
+  "YYT|2 weeks": {
+   "city": "St. John's",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 413
+   }
+  },
+  "YYT|weekend": {
+   "city": "St. John's",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 416
+   }
+  },
+  "YVR|1 week": {
+   "city": "Vancouver",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 429
+   }
+  },
+  "YVR|weekend": {
+   "city": "Vancouver",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 429
+   }
+  },
+  "YVR|2 weeks": {
+   "city": "Vancouver",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 433
+   }
+  },
+  "SFO|2 weeks": {
+   "city": "San Francisco",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 453
+   }
+  },
+  "MCO|2 weeks": {
+   "city": "Orlando",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 456
+   }
+  },
+  "MCO|1 week": {
+   "city": "Orlando",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 471
+   }
+  },
+  "LAX|1 week": {
+   "city": "Los Angeles",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 483
+   }
+  },
+  "LAX|weekend": {
+   "city": "Los Angeles",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 483
+   }
+  },
+  "MCO|weekend": {
+   "city": "Orlando",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 502
+   }
+  },
+  "PHL|1 week": {
+   "city": "Philadelphia",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 503
+   }
+  },
+  "PHL|weekend": {
+   "city": "Philadelphia",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 503
+   }
+  },
+  "ORD|1 week": {
+   "city": "Chicago",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 519
+   }
+  },
+  "ORD|2 weeks": {
+   "city": "Chicago",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 519
+   }
+  },
+  "ORD|weekend": {
+   "city": "Chicago",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 519
+   }
+  },
+  "LAX|2 weeks": {
+   "city": "Los Angeles",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 521
+   }
+  },
+  "DCA|1 week": {
+   "city": "Washington, D.C.",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 530
+   }
+  },
+  "ATL|1 week": {
+   "city": "Atlanta",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 545
+   }
+  },
+  "ATL|weekend": {
+   "city": "Atlanta",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 545
+   }
+  },
+  "BOS|1 week": {
+   "city": "Boston",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 584
+   }
+  },
+  "BOS|2 weeks": {
+   "city": "Boston",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 584
+   }
+  },
+  "BOS|weekend": {
+   "city": "Boston",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 584
+   }
+  },
+  "AUA|1 week": {
+   "city": "Aruba",
+   "country": "Aruba",
+   "prices": {
+    "2026-12-20": 588
+   }
+  },
+  "LAS|2 weeks": {
+   "city": "Las Vegas",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 594
+   }
+  },
+  "LAS|1 week": {
+   "city": "Las Vegas",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 598
+   }
+  },
+  "LAS|weekend": {
+   "city": "Las Vegas",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 601
+   }
+  },
+  "SAN|weekend": {
+   "city": "San Diego",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 614
+   }
+  },
+  "SAN|1 week": {
+   "city": "San Diego",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 621
+   }
+  },
+  "LGA|1 week": {
+   "city": "New York",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 633
+   }
+  },
+  "IAD|weekend": {
+   "city": "Washington, D.C.",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 642
+   }
+  },
+  "MSY|1 week": {
+   "city": "New Orleans",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 706
+   }
+  },
+  "LGW|1 week": {
+   "city": "London",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 707
+   }
+  },
+  "LGW|2 weeks": {
+   "city": "London",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 707
+   }
+  },
+  "CUN|1 week": {
+   "city": "Cancún",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 709
+   }
+  },
+  "PUJ|1 week": {
+   "city": "Punta Cana",
+   "country": "Dominican Republic",
+   "prices": {
+    "2026-12-20": 746
+   }
+  },
+  "MEX|1 week": {
+   "city": "Mexico City",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 749
+   }
+  },
+  "MEX|2 weeks": {
+   "city": "Mexico City",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 749
+   }
+  },
+  "MEX|weekend": {
+   "city": "Mexico City",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 749
+   }
+  },
+  "DUB|1 week": {
+   "city": "Dublin",
+   "country": "Ireland",
+   "prices": {
+    "2026-12-20": 752
+   }
+  },
+  "EWR|1 week": {
+   "city": "New York",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 753
+   }
+  },
+  "BCN|1 week": {
+   "city": "Barcelona",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 753
+   }
+  },
+  "EWR|2 weeks": {
+   "city": "New York",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 753
+   }
+  },
+  "EWR|weekend": {
+   "city": "New York",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 753
+   }
+  },
+  "DUB|2 weeks": {
+   "city": "Dublin",
+   "country": "Ireland",
+   "prices": {
+    "2026-12-20": 756
+   }
+  },
+  "MAD|1 week": {
+   "city": "Madrid",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 759
+   }
+  },
+  "MAD|2 weeks": {
+   "city": "Madrid",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 759
+   }
+  },
+  "BCN|2 weeks": {
+   "city": "Barcelona",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 760
+   }
+  },
+  "DUB|weekend": {
+   "city": "Dublin",
+   "country": "Ireland",
+   "prices": {
+    "2026-12-20": 764
+   }
+  },
+  "CDG|1 week": {
+   "city": "Paris",
+   "country": "France",
+   "prices": {
+    "2026-12-20": 767
+   }
+  },
+  "CDG|2 weeks": {
+   "city": "Paris",
+   "country": "France",
+   "prices": {
+    "2026-12-20": 767
+   }
+  },
+  "CDG|weekend": {
+   "city": "Paris",
+   "country": "France",
+   "prices": {
+    "2026-12-20": 767
+   }
+  },
+  "MSY|2 weeks": {
+   "city": "New Orleans",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 771
+   }
+  },
+  "MSY|weekend": {
+   "city": "New Orleans",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 776
+   }
+  },
+  "LIS|1 week": {
+   "city": "Lisbon",
+   "country": "Portugal",
+   "prices": {
+    "2026-12-20": 781
+   }
+  },
+  "LIS|2 weeks": {
+   "city": "Lisbon",
+   "country": "Portugal",
+   "prices": {
+    "2026-12-20": 781
+   }
+  },
+  "BCN|weekend": {
+   "city": "Barcelona",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 811
+   }
+  },
+  "TQO|1 week": {
+   "city": "Tulum",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 817
+   }
+  },
+  "MAD|weekend": {
+   "city": "Madrid",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 827
+   }
+  },
+  "AMS|1 week": {
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "prices": {
+    "2026-12-20": 828
+   }
+  },
+  "AMS|2 weeks": {
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "prices": {
+    "2026-12-20": 828
+   }
+  },
+  "AMS|weekend": {
+   "city": "Amsterdam",
+   "country": "Netherlands",
+   "prices": {
+    "2026-12-20": 828
+   }
+  },
+  "CZM|1 week": {
+   "city": "Cozumel",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 878
+   }
+  },
+  "OPO|1 week": {
+   "city": "Porto",
+   "country": "Portugal",
+   "prices": {
+    "2026-12-20": 891
+   }
+  },
+  "FCO|1 week": {
+   "city": "Rome",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 904
+   }
+  },
+  "FCO|2 weeks": {
+   "city": "Rome",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 904
+   }
+  },
+  "LIS|weekend": {
+   "city": "Lisbon",
+   "country": "Portugal",
+   "prices": {
+    "2026-12-20": 922
+   }
+  },
+  "LHR|weekend": {
+   "city": "London",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 933
+   }
+  },
+  "FCO|weekend": {
+   "city": "Rome",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 982
+   }
+  },
+  "PVR|1 week": {
+   "city": "Puerto Vallarta",
+   "country": "Mexico",
+   "prices": {
+    "2026-12-20": 1019
+   }
+  },
+  "CPH|1 week": {
+   "city": "Copenhagen",
+   "country": "Denmark",
+   "prices": {
+    "2026-12-20": 1024
+   }
+  },
+  "CPH|2 weeks": {
+   "city": "Copenhagen",
+   "country": "Denmark",
+   "prices": {
+    "2026-12-20": 1024
+   }
+  },
+  "NCE|1 week": {
+   "city": "Nice",
+   "country": "France",
+   "prices": {
+    "2026-12-20": 1043
+   }
+  },
+  "LHR|1 week": {
+   "city": "London",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1047
+   }
+  },
+  "EDI|1 week": {
+   "city": "Edinburgh",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1058
+   }
+  },
+  "EDI|weekend": {
+   "city": "Edinburgh",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1058
+   }
+  },
+  "EDI|2 weeks": {
+   "city": "Edinburgh",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1065
+   }
+  },
+  "CPH|weekend": {
+   "city": "Copenhagen",
+   "country": "Denmark",
+   "prices": {
+    "2026-12-20": 1074
+   }
+  },
+  "MXP|1 week": {
+   "city": "Milan",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1082
+   }
+  },
+  "MXP|2 weeks": {
+   "city": "Milan",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1082
+   }
+  },
+  "MXP|weekend": {
+   "city": "Milan",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1082
+   }
+  },
+  "VCE|1 week": {
+   "city": "Venice",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1087
+   }
+  },
+  "VCE|2 weeks": {
+   "city": "Venice",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1087
+   }
+  },
+  "ARN|1 week": {
+   "city": "Stockholm",
+   "country": "Sweden",
+   "prices": {
+    "2026-12-20": 1097
+   }
+  },
+  "KRK|1 week": {
+   "city": "Kraków",
+   "country": "Poland",
+   "prices": {
+    "2026-12-20": 1101
+   }
+  },
+  "ZRH|1 week": {
+   "city": "Zürich",
+   "country": "Switzerland",
+   "prices": {
+    "2026-12-20": 1104
+   }
+  },
+  "VIE|1 week": {
+   "city": "Vienna",
+   "country": "Austria",
+   "prices": {
+    "2026-12-20": 1111
+   }
+  },
+  "VIE|2 weeks": {
+   "city": "Vienna",
+   "country": "Austria",
+   "prices": {
+    "2026-12-20": 1111
+   }
+  },
+  "VIE|weekend": {
+   "city": "Vienna",
+   "country": "Austria",
+   "prices": {
+    "2026-12-20": 1111
+   }
+  },
+  "FLR|1 week": {
+   "city": "Florence",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1127
+   }
+  },
+  "ATH|1 week": {
+   "city": "Athens",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 1128
+   }
+  },
+  "ATH|2 weeks": {
+   "city": "Athens",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 1128
+   }
+  },
+  "PRG|1 week": {
+   "city": "Prague",
+   "country": "Czechia",
+   "prices": {
+    "2026-12-20": 1131
+   }
+  },
+  "PRG|2 weeks": {
+   "city": "Prague",
+   "country": "Czechia",
+   "prices": {
+    "2026-12-20": 1139
+   }
+  },
+  "HEL|1 week": {
+   "city": "Helsinki",
+   "country": "Finland",
+   "prices": {
+    "2026-12-20": 1148
+   }
+  },
+  "ATH|weekend": {
+   "city": "Athens",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 1148
+   }
+  },
+  "BUD|1 week": {
+   "city": "Budapest",
+   "country": "Hungary",
+   "prices": {
+    "2026-12-20": 1151
+   }
+  },
+  "TFS|1 week": {
+   "city": "Tenerife",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 1154
+   }
+  },
+  "HEL|weekend": {
+   "city": "Helsinki",
+   "country": "Finland",
+   "prices": {
+    "2026-12-20": 1160
+   }
+  },
+  "VCE|weekend": {
+   "city": "Venice",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1166
+   }
+  },
+  "NAP|1 week": {
+   "city": "Naples",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1168
+   }
+  },
+  "BUD|weekend": {
+   "city": "Budapest",
+   "country": "Hungary",
+   "prices": {
+    "2026-12-20": 1170
+   }
+  },
+  "MAN|1 week": {
+   "city": "Manchester",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1173
+   }
+  },
+  "VLC|1 week": {
+   "city": "València",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 1179
+   }
+  },
+  "SVQ|1 week": {
+   "city": "Seville",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 1188
+   }
+  },
+  "BER|1 week": {
+   "city": "Berlin",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1190
+   }
+  },
+  "BER|2 weeks": {
+   "city": "Berlin",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1190
+   }
+  },
+  "KEF|1 week": {
+   "city": "Reykjavík",
+   "country": "Iceland",
+   "prices": {
+    "2026-12-20": 1190
+   }
+  },
+  "MUC|1 week": {
+   "city": "Munich",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1198
+   }
+  },
+  "MUC|2 weeks": {
+   "city": "Munich",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1198
+   }
+  },
+  "BER|weekend": {
+   "city": "Berlin",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1201
+   }
+  },
+  "IST|1 week": {
+   "city": "Istanbul",
+   "country": "Türkiye",
+   "prices": {
+    "2026-12-20": 1204
+   }
+  },
+  "IST|2 weeks": {
+   "city": "Istanbul",
+   "country": "Türkiye",
+   "prices": {
+    "2026-12-20": 1204
+   }
+  },
+  "FLR|weekend": {
+   "city": "Florence",
+   "country": "Italy",
+   "prices": {
+    "2026-12-20": 1206
+   }
+  },
+  "PRG|weekend": {
+   "city": "Prague",
+   "country": "Czechia",
+   "prices": {
+    "2026-12-20": 1207
+   }
+  },
+  "HAM|1 week": {
+   "city": "Hamburg",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1222
+   }
+  },
+  "MLA|2 weeks": {
+   "city": "Malta",
+   "country": "Malta",
+   "prices": {
+    "2026-12-20": 1225
+   }
+  },
+  "MUC|weekend": {
+   "city": "Munich",
+   "country": "Germany",
+   "prices": {
+    "2026-12-20": 1228
+   }
+  },
+  "OSL|1 week": {
+   "city": "Oslo",
+   "country": "Norway",
+   "prices": {
+    "2026-12-20": 1236
+   }
+  },
+  "GLA|1 week": {
+   "city": "Glasgow",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1266
+   }
+  },
+  "IST|weekend": {
+   "city": "Istanbul",
+   "country": "Türkiye",
+   "prices": {
+    "2026-12-20": 1275
+   }
+  },
+  "MLA|1 week": {
+   "city": "Malta",
+   "country": "Malta",
+   "prices": {
+    "2026-12-20": 1277
+   }
+  },
+  "MLA|weekend": {
+   "city": "Malta",
+   "country": "Malta",
+   "prices": {
+    "2026-12-20": 1280
+   }
+  },
+  "SHJ|2 weeks": {
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1359
+   }
+  },
+  "SHJ|1 week": {
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1374
+   }
+  },
+  "BHD|1 week": {
+   "city": "Belfast",
+   "country": "United Kingdom",
+   "prices": {
+    "2026-12-20": 1401
+   }
+  },
+  "DBV|1 week": {
+   "city": "Dubrovnik",
+   "country": "Croatia",
+   "prices": {
+    "2026-12-20": 1412
+   }
+  },
+  "DBV|weekend": {
+   "city": "Dubrovnik",
+   "country": "Croatia",
+   "prices": {
+    "2026-12-20": 1422
+   }
+  },
+  "EYW|1 week": {
+   "city": "Key West",
+   "country": "United States",
+   "prices": {
+    "2026-12-20": 1451
+   }
+  },
+  "MBJ|1 week": {
+   "city": "Montego Bay",
+   "country": "Jamaica",
+   "prices": {
+    "2026-12-20": 1470
+   }
+  },
+  "BOM|2 weeks": {
+   "city": "Mumbai",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1495
+   }
+  },
+  "DEL|2 weeks": {
+   "city": "New Delhi",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1509
+   }
+  },
+  "BOM|1 week": {
+   "city": "Mumbai",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1521
+   }
+  },
+  "SHJ|weekend": {
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1534
+   }
+  },
+  "AUH|2 weeks": {
+   "city": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1585
+   }
+  },
+  "JTR|1 week": {
+   "city": "Santorini",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 1587
+   }
+  },
+  "AUH|1 week": {
+   "city": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1589
+   }
+  },
+  "LOS|1 week": {
+   "city": "Lagos",
+   "country": "Nigeria",
+   "prices": {
+    "2026-12-20": 1605
+   }
+  },
+  "LOS|2 weeks": {
+   "city": "Lagos",
+   "country": "Nigeria",
+   "prices": {
+    "2026-12-20": 1605
+   }
+  },
+  "LOS|weekend": {
+   "city": "Lagos",
+   "country": "Nigeria",
+   "prices": {
+    "2026-12-20": 1605
+   }
+  },
+  "ACC|1 week": {
+   "city": "Accra",
+   "country": "Ghana",
+   "prices": {
+    "2026-12-20": 1655
+   }
+  },
+  "ABV|1 week": {
+   "city": "Abuja",
+   "country": "Nigeria",
+   "prices": {
+    "2026-12-20": 1655
+   }
+  },
+  "ABV|weekend": {
+   "city": "Abuja",
+   "country": "Nigeria",
+   "prices": {
+    "2026-12-20": 1655
+   }
+  },
+  "ACC|weekend": {
+   "city": "Accra",
+   "country": "Ghana",
+   "prices": {
+    "2026-12-20": 1672
+   }
+  },
+  "DEL|1 week": {
+   "city": "New Delhi",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1695
+   }
+  },
+  "JTR|weekend": {
+   "city": "Santorini",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 1705
+   }
+  },
+  "AUH|weekend": {
+   "city": "Abu Dhabi",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 1758
+   }
+  },
+  "BOM|weekend": {
+   "city": "Mumbai",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1765
+   }
+  },
+  "DEL|weekend": {
+   "city": "New Delhi",
+   "country": "India",
+   "prices": {
+    "2026-12-20": 1765
+   }
+  },
+  "TOS|weekend": {
+   "city": "Tromsø Municipality",
+   "country": "Norway",
+   "prices": {
+    "2026-12-20": 1798
+   }
+  },
+  "SLU|1 week": {
+   "city": "Saint Lucia",
+   "country": "St. Lucia",
+   "prices": {
+    "2026-12-20": 1956
+   }
+  },
+  "DXB|1 week": {
+   "city": "Dubai",
+   "country": "United Arab Emirates",
+   "prices": {
+    "2026-12-20": 2008
+   }
+  },
+  "JMK|1 week": {
+   "city": "Mykonos",
+   "country": "Greece",
+   "prices": {
+    "2026-12-20": 2050
+   }
+  },
+  "YEV|weekend": {
+   "city": "Inuvik",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 2116
+   }
+  },
+  "GOH|weekend": {
+   "city": "Nuuk",
+   "country": "Greenland",
+   "prices": {
+    "2026-12-20": 2285
+   }
+  },
+  "TOS|1 week": {
+   "city": "Tromsø Municipality",
+   "country": "Norway",
+   "prices": {
+    "2026-12-20": 2306
+   }
+  },
+  "GOH|1 week": {
+   "city": "Nuuk",
+   "country": "Greenland",
+   "prices": {
+    "2026-12-20": 2357
+   }
+  },
+  "BOD|1 week": {
+   "city": "Bordeaux",
+   "country": "France",
+   "prices": {
+    "2026-12-20": 2711
+   }
+  },
+  "SVO|1 week": {
+   "city": "Moscow",
+   "country": "Russia",
+   "prices": {
+    "2026-12-20": 2907
+   }
+  },
+  "KKN|1 week": {
+   "city": "Kirkenes",
+   "country": "Norway",
+   "prices": {
+    "2026-12-20": 3773
+   }
+  },
+  "KZN|1 week": {
+   "city": "Kazan",
+   "country": "Russia",
+   "prices": {
+    "2026-12-20": 9294
+   }
+  }
+ }
+}

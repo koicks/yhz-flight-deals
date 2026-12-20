@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 11 * * *"   # 7:00 AM Halifax time (AST, UTC-4); 8:00 AM during daylight time
   workflow_dispatch:        # lets you run it by hand from the Actions tab
+    inputs:
+      checks_only:
+        description: "Only run this many Google price checks (no explore searches). Leave blank for a normal scan."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -28,7 +33,13 @@ jobs:
       - name: Scan fares from YHZ
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
-        run: python -m yhzdeals.scan
+          CHECKS_ONLY: ${{ github.event.inputs.checks_only }}
+        run: |
+          if [ -n "$CHECKS_ONLY" ]; then
+            python -m yhzdeals.scan --checks-only "$CHECKS_ONLY"
+          else
+            python -m yhzdeals.scan
+          fi
 
       - name: Save results
         run: |

@@ -51,7 +51,9 @@ class TestDeals(unittest.TestCase):
         self.assertTrue(out["LHR"]["deal"])
         self.assertEqual(out["LHR"]["pct_below"], 40)
         self.assertEqual(out["LHR"]["usual_price"], 800)
-        self.assertFalse(out["YYZ"]["deal"])  # no history yet
+        self.assertEqual(out["LHR"]["deal_reason"], "40% under the usual $800")
+        self.assertFalse(out["YYZ"]["deal"])  # no usual price yet
+        self.assertIsNone(out["YYZ"]["pct_below"])
 
     def test_not_enough_history(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
@@ -60,26 +62,46 @@ class TestDeals(unittest.TestCase):
         out = D.evaluate(fares, history, {}, self.today, CFG["deal_rules"])
         self.assertFalse(any(f["deal"] for f in out))
 
-    def test_google_insight_deal(self):
+    def test_google_range_midpoint_is_usual(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
-        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000, "price_level": "low",
-                              "checked": "2026-12-20", "depart": "2027-02-10", "return": "2027-02-17"}}
+        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000, "checked": "2026-12-20"}}
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
         self.assertTrue(out["LHR"]["deal"])
-        self.assertIn("typical", out["LHR"]["deal_reason"])
-        self.assertEqual(out["LHR"]["usual_price"], 650)
-        self.assertEqual(out["LHR"]["pct_below"], 26)
+        self.assertEqual(out["LHR"]["usual_price"], 825)
+        self.assertEqual(out["LHR"]["pct_below"], 42)
+
+    def test_google_price_history_beats_range(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"typical_low": 400, "typical_high": 1000, "history_median": 700, "history_points": 60}}
+        out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
+        self.assertEqual(out["LHR"]["usual_price"], 700)
+        self.assertEqual(out["LHR"]["pct_below"], 31)
+        # 31% under usual, but $480 is not below Google's typical low of $400: not a deal
+        self.assertFalse(out["LHR"]["deal"])
+
+    def test_small_drop_is_not_a_deal(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"typical_low": 500, "typical_high": 600}}
+        out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
+        self.assertEqual(out["LHR"]["pct_below"], 13)
+        self.assertFalse(out["LHR"]["deal"])
 
     def test_price_insights_parse(self):
         got = D.parse_price_insights({"price_insights": {"lowest_price": 500, "price_level": "low",
-                                                         "typical_price_range": [600, 900]}})
+                                                         "typical_price_range": [600, 900],
+                                                         "price_history": [[1, 700], [2, 800], [3, 750]]}})
         self.assertEqual(got["typical_low"], 600)
+        self.assertEqual(got["history_median"], 750)
+        self.assertEqual(got["history_points"], 3)
         self.assertIsNone(D.parse_price_insights({}))
 
     def test_pick_checks_prefers_cheap_per_km_and_skips_recent(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
         picked = D.pick_price_checks(fares, {}, self.today, 1)
-        self.assertEqual(picked[0]["dest"], "LHR")  # $480 for ~4600 km beats $310 for ~1300 km
+        self.assertEqual(picked[0]["dest"], "LHR")  # both nonstop; $480 for ~4600 km beats $310 for ~1300 km
+        fares[0]["stops"] = 1
+        self.assertEqual(D.pick_price_checks(fares, {}, self.today, 1)[0]["dest"], "YYZ")  # nonstop first
+        fares[0]["stops"] = 0
         recent = {"LHR|1 week": {"checked": "2026-12-19"}}
         self.assertEqual(D.pick_price_checks(fares, recent, self.today, 1)[0]["dest"], "YYZ")
 
@@ -90,6 +112,13 @@ class TestDeals(unittest.TestCase):
         out = {f["dest"]: f for f in D.cheapest_per_route(a + b)}
         self.assertEqual(out["LHR"]["price"], 480)
         self.assertEqual(out["LHR"]["found_in"], ["Anywhere, 1 week", "Beaches, 1 week"])
+
+    def test_insight_shared_across_trip_lengths(self):
+        wk = D.parse_explore(EXPLORE, {"label": "Anywhere, weekend", "travel_duration": 1}, CFG)
+        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}
+        out = {f["dest"]: f for f in D.evaluate(wk, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
+        self.assertEqual(out["LHR"]["key"], "LHR|weekend")
+        self.assertTrue(out["LHR"]["deal"])
 
     def test_history_pruned(self):
         h = {"routes": {"A|1 week": {"city": "A", "country": "", "prices": {"2020-01-01": 1}}}}

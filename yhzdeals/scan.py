@@ -75,6 +75,9 @@ def main(argv=None) -> int:
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--rebuild", action="store_true")
     ap.add_argument("--today", help="override date (YYYY-MM-DD), for testing")
+    ap.add_argument("--checks-only", type=int, metavar="N",
+                    help="skip the explore searches; spend N searches on Google price checks "
+                         "for today's fares (to learn usual prices faster)")
     args = ap.parse_args(argv)
 
     cfg = load_json(ROOT / "config.json", None)
@@ -85,7 +88,8 @@ def main(argv=None) -> int:
     month_key = today.strftime("%Y-%m")
     used = usage.get(month_key, 0)
 
-    budget = min(cfg["max_searches_per_run"], cfg["monthly_search_cap"] - used)
+    per_run = args.checks_only if args.checks_only else cfg["max_searches_per_run"]
+    budget = min(per_run, cfg["monthly_search_cap"] - used)
     searches = [(s, explore_params(s, cfg, today)) for s in cfg["explore_searches"]]
 
     if args.dry_run:
@@ -102,6 +106,9 @@ def main(argv=None) -> int:
             print("Monthly search cap reached; rebuilding from saved data only.")
         else:
             key = serpapi.get_api_key()
+            if args.checks_only:
+                searches = []
+                fares = load_json(DATA / "latest.json", [])
             for s, p in searches:
                 if budget <= cfg["price_checks_per_run"] and fares:
                     break  # keep room for price checks
@@ -120,10 +127,11 @@ def main(argv=None) -> int:
                     errors.append(f"{s['label']}: {e}")
                     print("ERROR", s["label"], e, file=sys.stderr)
 
-            fares = D.cheapest_per_route(fares)
-            D.update_history(history, fares, today, cfg["keep_history_days"])
+            if not args.checks_only:
+                fares = D.cheapest_per_route(fares)
+                D.update_history(history, fares, today, cfg["keep_history_days"])
 
-            n_checks = min(cfg["price_checks_per_run"], budget)
+            n_checks = budget if args.checks_only else min(cfg["price_checks_per_run"], budget)
             for f in D.pick_price_checks(fares, insights, today, n_checks):
                 try:
                     data = serpapi.search(flights_params(f, cfg), key)

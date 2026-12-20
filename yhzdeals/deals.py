@@ -114,6 +114,17 @@ def history_baseline(history: dict, key: str, today: date, window_days: int) -> 
     return statistics.median(vals), len(vals)
 
 
+def insight_for(insights: dict, f: dict) -> dict:
+    """Google's view of this route. Use the same trip length if we checked it,
+    otherwise any trip length to the same airport (typical prices are close)."""
+    if f["key"] in insights:
+        return insights[f["key"]]
+    for k, v in insights.items():
+        if k.split("|")[0] == f["dest"]:
+            return v
+    return {}
+
+
 # --------------------------------------------------------------------------- #
 # Google price insights (from a google_flights search)
 # --------------------------------------------------------------------------- #
@@ -122,73 +133,91 @@ def parse_price_insights(data: dict) -> dict | None:
     if not pi:
         return None
     rng = pi.get("typical_price_range") or [None, None]
+    hist = [p[1] for p in (pi.get("price_history") or []) if isinstance(p, list) and len(p) == 2 and p[1]]
     return {
         "lowest_price": pi.get("lowest_price"),
         "price_level": pi.get("price_level"),
         "typical_low": rng[0],
         "typical_high": rng[1] if len(rng) > 1 else None,
+        # Google's own day-by-day price for this trip over the last ~2 months
+        "history_median": round(statistics.median(hist)) if hist else None,
+        "history_points": len(hist),
     }
 
 
 def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, recheck_days: int = 14) -> list[dict]:
     """Choose which fares to spend a google_flights search on.
 
-    Prefer routes we have never checked (or not recently), and among those the
-    cheapest per kilometre, since that is where real deals tend to hide.
+    Routes never checked (or not recently) come first; nonstops before
+    connections, since those are the most sought after; then the cheapest per
+    kilometre, since that is where real deals tend to hide. One per destination.
     """
     cutoff = (today - timedelta(days=recheck_days)).isoformat()
 
     def stale(f):
-        i = insights.get(f["key"])
-        return i is None or i.get("checked", "") < cutoff
+        i = insight_for(insights, f)
+        return not i or i.get("checked", "") < cutoff
 
     cands = [f for f in fares if stale(f) and f.get("depart") and f.get("distance_km")]
-    cands.sort(key=lambda f: f["price"] / max(f["distance_km"], 1))
-    return cands[:n]
+    cands.sort(key=lambda f: (f.get("stops") != 0, f["price"] / max(f["distance_km"], 1)))
+    picked, seen = [], set()
+    for f in cands:
+        if f["dest"] in seen:
+            continue
+        seen.add(f["dest"])
+        picked.append(f)
+        if len(picked) >= n:
+            break
+    return picked
 
 
 # --------------------------------------------------------------------------- #
 # Deal detection
 # --------------------------------------------------------------------------- #
+def usual_price(f: dict, history: dict, insights: dict, today: date, rules: dict) -> tuple[float | None, str | None]:
+    """Best estimate of what this route normally costs, and where it came from.
+
+    1. Our own daily history for the route (once we have enough days).
+    2. Google's price history for the trip, from a price check.
+    3. The middle of Google's typical price range, from a price check.
+    """
+    median, n = history_baseline(history, f["key"], today, rules["history_window_days"])
+    if median and n >= rules["history_min_days"]:
+        return median, f"our last {n} days of prices"
+    ins = insight_for(insights, f)
+    if ins.get("history_median") and ins.get("history_points", 0) >= 7:
+        return ins["history_median"], "Google's recent price history"
+    if ins.get("typical_low") and ins.get("typical_high"):
+        return (ins["typical_low"] + ins["typical_high"]) / 2, "Google's typical price range"
+    return None, None
+
+
 def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rules: dict) -> list[dict]:
-    """Annotate each fare with baseline info and a `deal` flag + reason."""
-    drop = rules["history_drop_pct"] / 100
-    margin = rules.get("google_low_margin_pct", 0) / 100
+    """Annotate each fare with its usual price, % under it, and a `deal` flag.
+
+    A fare is a deal only when it is at least `deal_min_pct` under its usual
+    price AND, if Google has given us a typical range, below the bottom of it.
+    Fares with no usual price yet are never deals.
+    """
+    min_pct = rules["deal_min_pct"] / 100
     out = []
     for f in fares:
         f = dict(f)
-        reasons = []
-        pct_below = None
-
-        median, n = history_baseline(history, f["key"], today, rules["history_window_days"])
-        f["usual_price"] = round(median) if median else None
+        _, n = history_baseline(history, f["key"], today, rules["history_window_days"])
         f["history_days"] = n
-        if median and n >= rules["history_min_days"]:
-            pct = (median - f["price"]) / median
-            pct_below = pct
-            if pct >= drop:
-                reasons.append(f"{round(pct * 100)}% below its usual ${round(median)}")
-
-        ins = insights.get(f["key"])
-        if ins and ins.get("typical_low"):
+        usual, source = usual_price(f, history, insights, today, rules)
+        f["usual_price"] = round(usual) if usual else None
+        f["usual_source"] = source
+        ins = insight_for(insights, f)
+        if ins.get("typical_low"):
             f["google_typical"] = [ins["typical_low"], ins.get("typical_high")]
-            f["google_level"] = ins.get("price_level")
-            if f["price"] < ins["typical_low"] * (1 - margin):
-                reasons.append(f"below Google's typical ${ins['typical_low']}-{ins.get('typical_high')}")
-            if pct_below is None:
-                # Conservative: measure against the bottom of Google's typical range.
-                low = ins["typical_low"]
-                pct_below = (low - f["price"]) / low
-                if f["usual_price"] is None:
-                    f["usual_price"] = round(low)
-        if ins and ins.get("price_level") == "low" and ins.get("depart") == f["depart"] \
-                and ins.get("return") == f["return"] and "below Google" not in " ".join(reasons):
-            reasons.append("Google rates this price as low")
 
-        f["pct_below"] = round(pct_below * 100) if pct_below is not None else None
+        pct = (usual - f["price"]) / usual if usual else None
+        f["pct_below"] = round(pct * 100) if pct is not None else None
+        below_google = not ins.get("typical_low") or f["price"] <= ins["typical_low"]
+        f["deal"] = bool(pct is not None and pct >= min_pct and below_google)
+        f["deal_reason"] = f"{f['pct_below']}% under the usual ${f['usual_price']:,}" if f["deal"] else ""
         f["price_per_km"] = round(f["price"] / f["distance_km"], 3) if f.get("distance_km") else None
-        f["deal"] = bool(reasons)
-        f["deal_reason"] = "; ".join(reasons)
         out.append(f)
-    out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] or -999), f["price"]))
+    out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] if f["pct_below"] is not None else -999), f["price"]))
     return out

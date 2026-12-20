@@ -73,6 +73,14 @@ td a{color:var(--ink);font-weight:600}
 .fine{color:var(--muted);font-size:13px;margin:14px 0 40px}
 @media(max-width:560px){.logo{font-size:20px;white-space:nowrap}.tabs{gap:2px}.tabs a{font-size:14px;padding:6px 8px;white-space:nowrap}}
 </style>
+<script>
+// Older Safari (before iOS 17.5) ignores CSS light-dark(): swap in plain colours there.
+if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  for (const s of document.querySelectorAll("style"))
+    s.textContent = s.textContent.replace(/light-dark\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g, (_, a, b) => dark ? b : a);
+}
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -214,7 +222,7 @@ function csv() {
   const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Flight time","Airline","Carry-on","Days listed","Found by","Google Flights"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
   const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), hrs(r.dur), r.airline, carry(r.bags), r.listed ?? "", r.source, r.url || ""].map(q).join(",")));
-  const blob = new Blob([lines.join("\n")], {type: "text/csv"});
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});  // BOM so Excel reads accents
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `yhz-deals-${new Date().toLocaleDateString("en-CA")}.csv`;
@@ -242,7 +250,10 @@ function start(data) {
 }
 
 if (window.DEALS_DATA) start(window.DEALS_DATA);
-else fetch("data/deals.json", {cache: "no-store"}).then(r => r.json()).then(start).catch(() => start({fares: []}));
+else fetch("data/deals.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(() => {
+  $("count").textContent = "Couldn't load today's deals. Check your connection and refresh the page.";
+  $("body").innerHTML = "";
+});
 }
 </script>
 </body>

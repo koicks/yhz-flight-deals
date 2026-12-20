@@ -63,7 +63,15 @@ jobs:
             echo "No changes"
           else
             git commit -m "Daily scan $(date -u +%F)"
-            git push
+            # Another change may have landed on main during the scan: rebase onto it
+            # (the bot is the only writer of data/ and docs/data/) and retry.
+            for i in 1 2 3; do
+              git pull --rebase --quiet origin main && git push && exit 0
+              git rebase --abort 2>/dev/null || true
+              sleep $((i * 10))
+            done
+            echo "Could not push the scan results after 3 tries" >&2
+            exit 1
           fi
 
       - name: Phone alert if the scan failed

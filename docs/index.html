@@ -42,6 +42,8 @@ button,select,input{font:inherit;font-size:16px}
 .tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
 .tabs a.on{background:#ffffff22}
 @media(max-width:560px){.top small{display:none}}
+.stat.upd{display:none;font-size:14px;opacity:.85}
+@media(max-width:560px){.stat.upd{display:flex;flex-basis:100%}}
 /* hero */
 .hero{background:var(--sea);color:var(--on-sea);padding:6px 0 16px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
@@ -250,6 +252,14 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto !important}}
 @media(max-width:560px){.logo{font-size:20px;white-space:nowrap}.tabs{gap:2px}.tabs a{font-size:14px;padding:6px 8px;white-space:nowrap}}
 </style>
+<script>
+// Older Safari (before iOS 17.5) ignores CSS light-dark(): swap in plain colours there.
+if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  for (const s of document.querySelectorAll("style"))
+    s.textContent = s.textContent.replace(/light-dark\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g, (_, a, b) => dark ? b : a);
+}
+</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
@@ -284,8 +294,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 <section class="how"><div class="wrap">
   <h2>How this works</h2>
   <div class="steps">
-    <div><h3>Searched every morning</h3><p>Each day we ask Google Flights where you can fly from Halifax over the next six months, for weekends and week-long trips, and save every route's price.</p></div>
-    <div><h3>Compared to usual</h3><p>The usual price is the median of what we've seen on that route, or Google's own price history until we have a few days of ours. A fare is only listed when it's at least 20% under that and below Google's "typical" range.</p></div>
+    <div><h3>Searched every morning</h3><p>Each day we ask Google Flights where you can fly from Halifax over the next six months, for week-long trips, and save every route's price.</p></div>
+    <div><h3>Compared to usual</h3><p>The usual price is the median of what we've seen on that route, or Google's own price history until we have a few days of ours. A fare is only listed when it's at least 20% under that and below Google's "typical" range. Other dates on a card follow the same rule.</p></div>
     <div><h3>Book on Google</h3><p>Tap any fare to open the same dates on Google Flights. Prices move fast, so check there before you book.</p></div>
   </div>
   <p class="fine">Prices are the lowest economy round-trip fares shown for one adult on the day of the scan, in CAD. Bag badges show what that airline's cheapest fare usually includes (Air Canada, WestJet, Porter and Flair); upgrading the fare or adding bags costs extra, so confirm on Google Flights.</p>
@@ -309,7 +319,7 @@ const safeUrl = (u, host) => typeof u === "string" && u.startsWith("https://" + 
 
 
 
-let D, fares = [], shown = 24;
+let D, fares = [], shown = 24, updatedText = "";
 const region = () => $("region").value;
 // Only real deals are ever listed, narrowed to the chosen continent.
 const view = () => fares.filter(f => f.deal && (!region() || continentOf(f) === region()));
@@ -358,7 +368,9 @@ function card(f, kick) {
   </article>`;
 }
 
-function openSheet(f) {
+let sheetOpener = null;
+function openSheet(f, opener) {
+  sheetOpener = opener || document.activeElement;
   const g = safeUrl(f.google_flights_url, "www.google.com/");
   const rows = [{depart: f.depart, return: f.return, price: f.price, google_flights_url: f.google_flights_url}].concat(f.other_dates || [])
     .map(d => {
@@ -377,9 +389,15 @@ function openSheet(f) {
     <ul class="dl">${rows}</ul>
     ${g ? `<a class="cta" href="${esc(g)}" target="_blank" rel="noopener">See the best dates on Google Flights</a>` : ""}`;
   $("sheet").hidden = false;
+  document.documentElement.style.overflow = "hidden";  // keep the page behind still
   $("sheetClose").focus();
 }
-function closeSheet() { $("sheet").hidden = true; }
+function closeSheet() {
+  $("sheet").hidden = true;
+  document.documentElement.style.overflow = "";
+  if (sheetOpener && sheetOpener.isConnected) sheetOpener.focus();
+  sheetOpener = null;
+}
 
 function trend(f) {
 
@@ -434,14 +452,26 @@ function drawMap() {
   for (let lon = Math.ceil(lo0 / 20) * 20; lon <= lo1; lon += 20) { const [x] = P(lon, 0); grid += `<line x1="${x}" y1="0" x2="${x}" y2="${H}"/>`; }
   for (let lat = Math.ceil(la0 / 20) * 20; lat <= la1; lat += 20) { const [, y] = P(0, lat); grid += `<line x1="0" y1="${y}" x2="${W}" y2="${y}"/>`; }
   let arcs = "", dots = "", labels = "";
+  // Labels: try right, left, above, below each dot; skip one that would overlap another or leave the map.
+  const boxes = [[hx - 8, hy - 8, hx + 8, hy + 8], [hx + 8, hy - 22, hx + 64, hy - 4]];  // Halifax dot and label
+  const fits = b => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H && !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+  const place = (x, y, text) => {
+    const w = text.length * 6.6 + 2, h = 14;
+    for (const [lx, ly] of [[x + 8, y + 4], [x - 8 - w, y + 4], [x - w / 2, y - 9], [x - w / 2, y + 18]]) {
+      const b = [lx, ly - 11, lx + w, ly - 11 + h];
+      if (fits(b)) { boxes.push(b); return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}">${esc(text)}</text>`; }
+    }
+    return "";
+  };
   pts.sort((a, b) => deals.has(a.dest) - deals.has(b.dest));
   for (const p of pts) {
     const [x, y] = P(p.lon, p.lat), d = deals.get(p.dest);
     const mx = (hx + x) / 2, my = (hy + y) / 2 - Math.hypot(x - hx, y - hy) * 0.22;
     arcs += `<path d="M${hx},${hy} Q${mx},${my} ${x},${y}" stroke="${d ? "#ff5e3a" : "#ffffff"}" stroke-opacity="${d ? 1 : .16}" stroke-width="${d ? 2.5 : 1}" fill="none"/>`;
     dots += `<circle cx="${x}" cy="${y}" r="${d ? 5 : 2.4}" fill="${d ? "#ff5e3a" : "#9fd3ef"}"><title>${esc(p.city)}</title></circle>`;
-    if (d) labels += `<text x="${x + 8}" y="${y + 4}">${esc(d.city)} ${money(d.price)}</text>`;
+    if (d) boxes.push([x - 5, y - 5, x + 5, y + 5]);
   }
+  for (const d of [...deals.values()].sort(bigDiscount)) { const [x, y] = P(d.lon, d.lat); labels += place(x, y, `${d.city} ${money(d.price)}`) || place(x, y, money(d.price)); }
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
   svg.innerHTML = `<g stroke="#ffffff" stroke-opacity=".07">${grid}</g>${arcs}${dots}
     <circle cx="${hx}" cy="${hy}" r="7" fill="#ffc145" stroke="#0b3954" stroke-width="2"/>
@@ -455,7 +485,8 @@ function stats() {
   const known = new Set(fares.filter(f => f.usual_price).map(f => f.dest)).size;
   $("stats").innerHTML = [[nDeals, nDeals === 1 ? "deal today" : "deals today"], [nNon, nNon === 1 ? "nonstop deal" : "nonstop deals"],
     [watched, "destinations watched"], [known, "with a known usual price"]]
-    .map(([n, l]) => `<div class="stat"><b>${esc(n)}</b>${esc(l)}</div>`).join("");
+    .map(([n, l]) => `<div class="stat"><b>${esc(n)}</b>${esc(l)}</div>`).join("")
+    + (updatedText ? `<div class="stat upd">${esc(updatedText)}</div>` : "");
   const share = watched ? known / watched : 1;
   $("notice").innerHTML = share < 0.6 ? `<p class="notice"><b>Still learning normal prices.</b> A fare only shows here once we know what that route usually costs, and right now we know that for ${known} of ${watched} destinations. Every daily scan adds more, so expect far more deals after the first week.</p>` : "";
 }
@@ -497,7 +528,7 @@ function renderAll() { CARDS.clear(); hero(); stats(); rows(); drawMap(); }
 
 function start(data) {
   D = data || {}; fares = (D.fares || []).filter(f => f && f.price);
-  if (D.updated) $("updated").textContent = "Updated " + new Date(D.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
+  if (D.updated) $("updated").textContent = updatedText = "Updated " + new Date(D.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
   const deals = fares.filter(f => f.deal);
   $("region").innerHTML = `<option value="">All destinations (${new Set(deals.map(f => f.dest)).size} ${new Set(deals.map(f => f.dest)).size === 1 ? "deal" : "deals"})</option>` +
     CONTINENTS.filter(([id]) => fares.some(f => continentOf(f) === id)).map(([id, name]) => {
@@ -510,11 +541,21 @@ function start(data) {
   const ro = new ResizeObserver(drawMap); ro.observe($("map"));
   document.addEventListener("click", e => {
     const b = e.target.closest(".more6");
-    if (b && CARDS.has(b.dataset.card)) openSheet(CARDS.get(b.dataset.card));
+    if (b && CARDS.has(b.dataset.card)) openSheet(CARDS.get(b.dataset.card), b);
     else if (e.target === $("sheet")) closeSheet();
   });
   $("sheetClose").addEventListener("click", closeSheet);
-  addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+  addEventListener("keydown", e => {
+    if ($("sheet").hidden) return;
+    if (e.key === "Escape") closeSheet();
+    else if (e.key === "Tab") {  // keep keyboard focus inside the open sheet
+      const f = [...$("sheet").querySelectorAll("a[href],button")];
+      const first = f[0], last = f[f.length - 1];
+      if (!$("sheet").contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+      else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
   $("region").addEventListener("change", () => {
     history.replaceState(null, "", region() ? "#" + region() : location.pathname + location.search);
     renderAll();
@@ -523,7 +564,13 @@ function start(data) {
 }
 
 if (window.DEALS_DATA) start(window.DEALS_DATA);
-else fetch("data/deals.json", {cache: "no-store"}).then(r => r.json()).then(start).catch(() => start({fares: []}));
+else fetch("data/deals.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(loadFailed);
+function loadFailed() {
+  $("heroText").innerHTML = `<div class="kicker">Something went wrong</div><h1>Couldn't load today's deals</h1>
+    <p class="where">Check your connection and refresh the page.</p>`;
+  $("rows").innerHTML = `<p class="nodeals big">Couldn't load today's deals. Check your connection and refresh the page.</p>`;
+  $("region").disabled = true;
+}
 }
 </script>
 </body>

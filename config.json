@@ -10,6 +10,7 @@
   "_comment_budget": "SerpApi free plan = 250 searches/month. Per day: 4 explore searches + 1 price check + up to 2 date grids for new deals = 7 (about 217/month). Runs also pace themselves to the searches left.",
   "max_searches_per_run": 7,
   "monthly_search_cap": 240,
+  "plan_renewal_day": 20,
   "explore_searches": [
     {
       "label": "Anywhere, 1 week",

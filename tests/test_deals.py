@@ -62,13 +62,16 @@ class TestDeals(unittest.TestCase):
         out = D.evaluate(fares, history, {}, self.today, CFG["deal_rules"])
         self.assertFalse(any(f["deal"] for f in out))
 
-    def test_google_range_midpoint_is_usual(self):
+    def test_google_range_bottom_is_usual(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
         ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000, "checked": "2026-12-20"}}
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
         self.assertTrue(out["LHR"]["deal"])
-        self.assertEqual(out["LHR"]["usual_price"], 825)
-        self.assertEqual(out["LHR"]["pct_below"], 42)
+        self.assertEqual(out["LHR"]["usual_price"], 650)  # bottom of the range, not the middle
+        self.assertEqual(out["LHR"]["pct_below"], 26)
+        ins = {"LHR|1 week": {"typical_low": 560, "typical_high": 1000}}
+        out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
+        self.assertFalse(out["LHR"]["deal"])  # $480 is only 14% under $560
 
     def test_google_price_history_beats_range(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
@@ -83,7 +86,7 @@ class TestDeals(unittest.TestCase):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
         ins = {"LHR|1 week": {"typical_low": 500, "typical_high": 600}}
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
-        self.assertEqual(out["LHR"]["pct_below"], 13)
+        self.assertEqual(out["LHR"]["pct_below"], 4)  # $480 vs the $500 bottom of the range
         self.assertFalse(out["LHR"]["deal"])
 
     def test_price_insights_parse(self):
@@ -114,12 +117,13 @@ class TestDeals(unittest.TestCase):
         self.assertEqual(out["LHR"]["price"], 480)
         self.assertEqual(out["LHR"]["found_in"], ["Anywhere, 1 week", "Beaches, 1 week"])
 
-    def test_insight_shared_across_trip_lengths(self):
+    def test_insight_not_shared_across_trip_lengths(self):
         wk = D.parse_explore(EXPLORE, {"label": "Anywhere, weekend", "travel_duration": 1}, CFG)
         ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}
         out = {f["dest"]: f for f in D.evaluate(wk, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
         self.assertEqual(out["LHR"]["key"], "LHR|weekend")
-        self.assertTrue(out["LHR"]["deal"])
+        self.assertFalse(out["LHR"]["deal"])  # a weekend fare isn't judged by a week-long trip's range
+        self.assertIsNone(out["LHR"]["usual_price"])
 
     def test_paced_budget(self):
         today = date(2026, 12, 20)
@@ -132,6 +136,20 @@ class TestDeals(unittest.TestCase):
         # no renewal date: calendar month
         self.assertEqual(paced_budget({"plan_searches_left": 24, "plan_renewal_date": None}, today, 7)[0], 2)
         self.assertEqual(paced_budget({}, today, 7)[0], 7)
+
+    def test_other_dates_respect_google_low(self):
+        f = {"dest": "SFO", "depart": "2027-01-24", "usual_price": 969}
+        cal = {"prices": [{"depart": "2027-01-25", "return": "2027-02-01", "price": 560},
+                          {"depart": "2027-01-26", "return": "2027-02-02", "price": 600}]}
+        got = D.other_dates(f, cal, 0.2, self.today, "YHZ", "CAD", google_low=570)
+        self.assertEqual([d["price"] for d in got], [560])  # $600 is 38% under usual but above Google's low
+
+    def test_plan_period_key(self):
+        from yhzdeals.scan import plan_period_key
+        self.assertEqual(plan_period_key(date(2026, 12, 20), 20), "2026-12")
+        self.assertEqual(plan_period_key(date(2027, 1, 19), 20), "2026-12")
+        self.assertEqual(plan_period_key(date(2027, 1, 20), 20), "2027-01")
+        self.assertEqual(plan_period_key(date(2027, 3, 5), 1), "2027-03")
 
     def test_bag_info(self):
         self.assertEqual(D.bag_info("Flair Airlines", -79), {"personal": True, "carry_on": False, "checked": False})
@@ -148,13 +166,13 @@ class TestDeals(unittest.TestCase):
         cal = {"LHR|7": {"checked": "2026-12-20", "prices": D.parse_calendar({"prices": [
             {"outbound_date": "2027-02-10", "return_date": "2027-02-17", "price": 480},   # the deal itself
             {"outbound_date": "2027-02-12", "return_date": "2027-02-19", "price": 480},
-            {"outbound_date": "2027-02-14", "return_date": "2027-02-21", "price": 650},   # 21% under 825: still a deal
-            {"outbound_date": "2027-02-15", "return_date": "2027-02-22", "price": 700},   # 15% under: not
+            {"outbound_date": "2027-02-14", "return_date": "2027-02-21", "price": 520},   # 20% under 650: still a deal
+            {"outbound_date": "2027-02-15", "return_date": "2027-02-22", "price": 540},   # 17% under: not
             {"outbound_date": "2026-12-19", "return_date": "2026-12-26", "price": 300},   # in the past
         ]})}}
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"], cal)}
         got = [(d["depart"], d["price"]) for d in out["LHR"]["other_dates"]]
-        self.assertEqual(got, [("2027-02-12", 480), ("2027-02-14", 650)])
+        self.assertEqual(got, [("2027-02-12", 480), ("2027-02-14", 520)])
         self.assertIn("2027-02-12", out["LHR"]["other_dates"][0]["google_flights_url"])
         self.assertEqual(out["YYZ"]["other_dates"], [])
 
@@ -167,10 +185,10 @@ class TestDeals(unittest.TestCase):
             {"depart": "2027-02-12", "return": "2027-02-19", "price": 600}]}}
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"], cal)}
         lhr = out["LHR"]
-        self.assertEqual((lhr["depart"], lhr["price"], lhr["pct_below"]), ("2027-02-18", 400, 52))
+        self.assertEqual((lhr["depart"], lhr["price"], lhr["pct_below"]), ("2027-02-18", 400, 38))
         self.assertTrue(lhr["details_from_other_dates"])
         self.assertEqual([(d["depart"], d["price"]) for d in lhr["other_dates"]],
-                         [("2027-02-20", 400), ("2027-02-10", 480), ("2027-02-12", 600)])
+                         [("2027-02-20", 400), ("2027-02-10", 480)])  # $600 isn't 20% under $650
         self.assertIn("2027-02-18", lhr["google_flights_url"])
 
     def test_pick_date_checks_and_window(self):

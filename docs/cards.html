@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal card options</title>
+<meta name="claude:search" content="A preview page comparing five simpler designs for flight deal cards from Halifax, each shown with the same real deals: a photo overlay, a boarding-pass ticket, a compact list row, a price-first card and a full-photo postcard.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a1620);--panel:light-dark(#f1f5f8,#122230);--ink:light-dark(#0e1b24,#e9eff3);
+  --muted:light-dark(#566673,#9db0bd);--line:light-dark(#dbe3e9,#21354480);
+  --sea:#0b3954;--sea2:#0f4c6e;--accent:#ff5e3a;--accent-ink:light-dark(#c63a17,#ff8a6b);--green:#1fa463;--green-ink:light-dark(#137a48,#5fdc9b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.top{background:var(--sea);color:#fff;padding:22px 0}
+.top h1{font-size:clamp(30px,5vw,44px)}
+.top p{margin:6px 0 0;opacity:.85;max-width:70ch}
+section{padding:30px 0 10px;border-bottom:1px solid var(--line)}
+section h2{font-size:30px}
+section h2 span{color:var(--accent)}
+section>.wrap>p{margin:4px 0 16px;color:var(--muted);max-width:75ch}
+.row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px}
+.row>*{scroll-snap-align:start}
+.img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ns{color:var(--green-ink);font-weight:700}
+.off{color:var(--accent-ink);font-weight:700}
+.muted{color:var(--muted)}
+.price{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* 1 photo overlay */
+.c1{flex:0 0 min(260px,78vw);border-radius:16px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.c1 .ph{position:relative;height:170px;background:var(--sea2);color:#fff;display:flex;flex-direction:column;justify-content:end;padding:12px 14px}
+.c1 .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,#0009)}
+.c1 .ph>*{position:relative;z-index:1}
+.c1 .city{font-weight:700;font-size:20px;line-height:1.1}
+.c1 .ph .price{font-size:36px}
+.c1 .b{padding:10px 14px 14px;display:flex;flex-direction:column;gap:2px;font-size:15px}
+
+/* 2 boarding pass */
+.c2{flex:0 0 min(300px,84vw);border-radius:14px;background:var(--panel);display:grid;grid-template-columns:1fr auto;position:relative;overflow:hidden}
+.c2 .l{padding:14px 16px;border-right:2px dashed var(--line)}
+.c2 .r{padding:14px 16px;display:flex;flex-direction:column;justify-content:center;align-items:end;gap:2px;width:122px}
+.c2 .codes{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:32px;line-height:1;display:flex;align-items:center;gap:8px}
+.c2 .codes i{font-style:normal;font-size:18px;color:var(--muted)}
+.c2 .city{font-weight:600;margin-top:4px}
+.c2 .meta{font-size:14px;color:var(--muted)}
+.c2 .r .price{font-size:32px}
+.c2::before,.c2::after{content:"";position:absolute;right:113px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.c2::before{top:-9px}.c2::after{bottom:-9px}
+
+/* 3 list rows */
+.list{display:flex;flex-direction:column;gap:8px;max-width:640px}
+.c3{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px;border-radius:12px;background:var(--panel)}
+.c3 .th{width:64px;height:64px;border-radius:10px;position:relative;overflow:hidden;background:var(--sea2)}
+.c3 .city{font-weight:700;font-size:17px;line-height:1.2}
+.c3 .meta{font-size:14px;color:var(--muted)}
+.c3 .r{text-align:right;padding-right:6px}
+.c3 .r .price{font-size:28px}
+.c3 .r div:last-child{font-size:14px}
+
+/* 4 price first */
+.c4{flex:0 0 min(240px,74vw);border-radius:16px;background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:6px}
+.c4 .hd{display:flex;align-items:center;gap:10px}
+.c4 .av{width:44px;height:44px;border-radius:50%;position:relative;overflow:hidden;background:var(--sea2);flex:none}
+.c4 .city{font-weight:700;line-height:1.15}
+.c4 .price{font-size:46px;margin-top:6px}
+.c4 .was{font-size:15px;color:var(--muted)}
+.c4 .pill{align-self:start;background:var(--accent);color:#fff;font-weight:700;font-size:14px;padding:2px 10px;border-radius:999px}
+.c4 details{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:6px;margin-top:4px}
+.c4 summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:32px;display:flex;align-items:center}
+
+/* 5 postcard */
+.c5{flex:0 0 min(240px,72vw);height:320px;border-radius:18px;overflow:hidden;position:relative;background:var(--sea2);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:14px}
+.c5::after{content:"";position:absolute;inset:0;background:linear-gradient(#0005,transparent 30%,transparent 45%,#000b)}
+.c5>*{position:relative;z-index:1}
+.c5 .tags{display:flex;justify-content:space-between;gap:6px}
+.c5 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent)}
+.c5 .tag.g{background:var(--green)}
+.c5 .city{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1}
+.c5 .price{font-size:40px}
+.c5 .meta{font-size:14px;opacity:.9}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <h1>Five cleaner deal cards</h1>
+  <p>Each option shows the same deals from today's scan. Every card links to Google Flights, and the extra details (bags, other dates, airline) are trimmed to one line or tucked behind a tap. Tell me which number you like, or mix and match.</p>
+</div></header>
+
+<section><div class="wrap">
+  <h2><span>1</span> Photo with the price on it</h2>
+  <p>The city and price sit on the photo. Underneath are just three short lines: % off, dates, and flight plus bags.</p>
+  <div class="row" id="o1"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span>2</span> Boarding pass</h2>
+  <p>No photo. Airport codes on the left, price and % off on the right, like a ticket stub. Compact, and very readable on a phone.</p>
+  <div class="row" id="o2"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span>3</span> Simple list</h2>
+  <p>One row per deal, like an email inbox: small photo, city and dates, then price and % off. Fits the most deals on screen.</p>
+  <div class="list" id="o3"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span>4</span> Price first</h2>
+  <p>The price and the usual price lead. Bags, airline and other dates stay hidden until you tap Details.</p>
+  <div class="row" id="o4"></div>
+</div></section>
+
+<section><div class="wrap">
+  <h2><span>5</span> Postcard</h2>
+  <p>A full photo with only the essentials on it: % off, nonstop, city, dates and price. The cleanest option, but it shows the least detail.</p>
+  <div class="row" id="o5"></div>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Math.round(n).toLocaleString("en-CA");
+const day = s => s ? new Date(s + "T12:00:00").toLocaleDateString("en-CA", {month: "short", day: "numeric"}) : "";
+const safe = (u, host) => typeof u === "string" && u.startsWith("https://" + host) ? u : null;
+const img = f => { const u = safe(f.thumbnail, "encrypted-tbn"); return u ? `<img class="img" src="${esc(u)}" alt="" loading="lazy">` : ""; };
+const link = f => esc(safe(f.google_flights_url, "www.google.com/") || "#");
+const dates = f => `${day(f.depart)} – ${day(f.return)}`;
+const stops = f => f.stops === 0 ? `<span class="ns">Nonstop</span>` : f.stops === 1 ? "1 stop" : f.stops != null ? `${f.stops} stops` : "";
+const bag = f => { const b = f.bags || {}; return b.personal == null ? "bags: check" : b.carry_on ? "carry-on incl." : "personal item only"; };
+const more = f => (f.other_dates || []).length ? ` · +${f.other_dates.length} dates` : "";
+
+const O = {
+  o1: f => `<a class="c1" href="${link(f)}" target="_blank" rel="noopener">
+      <div class="ph">${img(f)}<div class="city">${esc(f.city)}</div><div class="price">${money(f.price)}</div></div>
+      <div class="b"><div><span class="off">${esc(f.pct_below)}% off</span> <span class="muted">usually ${money(f.usual_price)}</span></div>
+      <div>${esc(dates(f))} · ${esc(f.nights)} nights${esc(more(f))}</div>
+      <div class="muted">${stops(f)} · ${esc(bag(f))}</div></div></a>`,
+  o2: f => `<a class="c2" href="${link(f)}" target="_blank" rel="noopener">
+      <div class="l"><div class="codes">YHZ <i>→</i> ${esc(f.dest)}</div><div class="city">${esc(f.city)}, ${esc(f.country)}</div>
+      <div class="meta">${esc(dates(f))} · ${stops(f)}</div></div>
+      <div class="r"><div class="price">${money(f.price)}</div><div class="off">${esc(f.pct_below)}% off</div></div></a>`,
+  o3: f => `<a class="c3" href="${link(f)}" target="_blank" rel="noopener">
+      <div class="th">${img(f)}</div>
+      <div><div class="city">${esc(f.city)}</div><div class="meta">${esc(dates(f))} · ${stops(f)}${esc(more(f))}</div></div>
+      <div class="r"><div class="price">${money(f.price)}</div><div class="off">${esc(f.pct_below)}% off</div></div></a>`,
+  o4: f => `<div class="c4">
+      <div class="hd"><div class="av">${img(f)}</div><div><div class="city">${esc(f.city)}</div><div class="muted">${esc(dates(f))}</div></div></div>
+      <div class="price">${money(f.price)}</div>
+      <div class="was">usually <s>${money(f.usual_price)}</s></div>
+      <span class="pill">${esc(f.pct_below)}% off</span>
+      <details><summary>Details</summary>${stops(f)} · ${esc(f.airline)}<br>${esc(bag(f))}${(f.other_dates || []).length ? `<br>Also on ${f.other_dates.length} other dates` : ""}<br><a class="off" href="${link(f)}" target="_blank" rel="noopener">See it on Google Flights</a></details></div>`,
+  o5: f => `<a class="c5" href="${link(f)}" target="_blank" rel="noopener">${img(f)}
+      <div class="tags"><span class="tag">${esc(f.pct_below)}% off</span>${f.stops === 0 ? `<span class="tag g">Nonstop</span>` : ""}</div>
+      <div><div class="city">${esc(f.city)}</div><div class="meta">${esc(dates(f))}</div><div class="price">${money(f.price)}</div></div></a>`,
+};
+
+function start(data) {
+  const best = new Map();
+  for (const f of (data.fares || []).filter(f => f.deal))
+    if (!best.has(f.dest) || f.pct_below > best.get(f.dest).pct_below) best.set(f.dest, f);
+  const deals = [...best.values()].sort((a, b) => b.pct_below - a.pct_below);
+  for (const [id, fn] of Object.entries(O)) $(id).innerHTML = deals.map(fn).join("") || `<p class="muted">No deals today.</p>`;
+  document.querySelectorAll("img.img").forEach(i => i.addEventListener("error", () => i.remove(), {once: true}));
+}
+
+if (window.DEALS_DATA) start(window.DEALS_DATA);
+else fetch("data/deals.json", {cache: "no-store"}).then(r => r.json()).then(start).catch(() => start({fares: []}));
+}
+</script>
+</body>
+</html>

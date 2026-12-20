@@ -381,6 +381,8 @@ function start(data) {
     $("trip").insertAdjacentHTML("beforeend", `<option value="${esc(t)}">${t === "weekend" ? "Weekend" : esc(t)}</option>`);
   [...$("max").options].slice(1).forEach(o => { o.value = o.textContent; o.textContent = "Under " + money(Number(o.textContent)); });
   hero(); stats(); rows(); browse();
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
   const ro = new ResizeObserver(drawMap); ro.observe($("map"));
   for (const id of ["q", "month", "trip", "max", "stops", "sort", "dealsOnly"]) $(id).addEventListener("input", () => { shown = 24; browse(); });
   $("more").addEventListener("click", () => { shown += 24; browse(); });

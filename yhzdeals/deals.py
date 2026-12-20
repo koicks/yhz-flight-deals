@@ -70,11 +70,20 @@ def parse_explore(data: dict, search: dict, cfg: dict) -> list[dict]:
 
 
 def cheapest_per_route(fares: list[dict]) -> list[dict]:
+    """Keep the cheapest fare per route, remembering every search that found it
+    (so a beach trip stays tagged "Beaches" even if a broader search was cheaper)."""
     best: dict[str, dict] = {}
+    labels: dict[str, list[str]] = {}
     for f in fares:
+        seen = labels.setdefault(f["key"], [])
+        if f.get("found_by") and f["found_by"] not in seen:
+            seen.append(f["found_by"])
         if f["key"] not in best or f["price"] < best[f["key"]]["price"]:
             best[f["key"]] = f
-    return sorted(best.values(), key=lambda f: f["price"])
+    out = []
+    for k, f in best.items():
+        out.append({**f, "found_in": labels[k]})
+    return sorted(out, key=lambda f: f["price"])
 
 
 # --------------------------------------------------------------------------- #
@@ -166,11 +175,12 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
             f["google_level"] = ins.get("price_level")
             if f["price"] < ins["typical_low"] * (1 - margin):
                 reasons.append(f"below Google's typical ${ins['typical_low']}-{ins.get('typical_high')}")
-            if pct_below is None and ins.get("typical_high"):
-                mid = (ins["typical_low"] + ins["typical_high"]) / 2
-                pct_below = (mid - f["price"]) / mid
+            if pct_below is None:
+                # Conservative: measure against the bottom of Google's typical range.
+                low = ins["typical_low"]
+                pct_below = (low - f["price"]) / low
                 if f["usual_price"] is None:
-                    f["usual_price"] = round(mid)
+                    f["usual_price"] = round(low)
         if ins and ins.get("price_level") == "low" and ins.get("depart") == f["depart"] \
                 and ins.get("return") == f["return"] and "below Google" not in " ".join(reasons):
             reasons.append("Google rates this price as low")

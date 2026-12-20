@@ -67,7 +67,8 @@ class TestDeals(unittest.TestCase):
         out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
         self.assertTrue(out["LHR"]["deal"])
         self.assertIn("typical", out["LHR"]["deal_reason"])
-        self.assertEqual(out["LHR"]["usual_price"], 825)
+        self.assertEqual(out["LHR"]["usual_price"], 650)
+        self.assertEqual(out["LHR"]["pct_below"], 26)
 
     def test_price_insights_parse(self):
         got = D.parse_price_insights({"price_insights": {"lowest_price": 500, "price_level": "low",
@@ -81,6 +82,14 @@ class TestDeals(unittest.TestCase):
         self.assertEqual(picked[0]["dest"], "LHR")  # $480 for ~4600 km beats $310 for ~1300 km
         recent = {"LHR|1 week": {"checked": "2026-12-19"}}
         self.assertEqual(D.pick_price_checks(fares, recent, self.today, 1)[0]["dest"], "YYZ")
+
+    def test_cheapest_keeps_all_search_labels(self):
+        a = D.parse_explore(EXPLORE, {"label": "Anywhere, 1 week", "travel_duration": 2}, CFG)
+        b = D.parse_explore(EXPLORE, {"label": "Beaches, 1 week", "travel_duration": 2}, CFG)
+        b[0]["price"] = 999
+        out = {f["dest"]: f for f in D.cheapest_per_route(a + b)}
+        self.assertEqual(out["LHR"]["price"], 480)
+        self.assertEqual(out["LHR"]["found_in"], ["Anywhere, 1 week", "Beaches, 1 week"])
 
     def test_history_pruned(self):
         h = {"routes": {"A|1 week": {"city": "A", "country": "", "prices": {"2020-01-01": 1}}}}

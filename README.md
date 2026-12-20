@@ -16,9 +16,13 @@ Budget: 7 searches a day (4 explore + 1 price check + up to 2 date grids), rough
 
 To fetch date grids for today's deals right away, run the workflow with "dates_only" set to a number. To learn usual prices faster, run **Actions → Daily deal scan → Run workflow** with "checks_only" set to a number (e.g. 30). That spends that many searches on price checks only. SerpApi's free plan allows 50 searches an hour.
 
-## Email alerts
+## Alerts (phone push and email)
 
-When a deal is **40% or more** off (`alerts.min_pct` in `config.json`), the daily scan emails it. A route is only emailed again if it gets 5%+ cheaper, or after 30 days. Set these repository secrets (Settings → Secrets and variables → Actions); the repo is public, so addresses and passwords must never go in the code:
+**Phone push (easiest):** add a repository secret `NTFY_TOPIC` with a long random name, install the free [ntfy](https://ntfy.sh) app, and subscribe to that same name. Each 40%+ deal arrives as a notification that opens Google Flights. Keep the name private: anyone who knows it can read the alerts.
+
+**Email:**
+
+When a deal is **40% or more** off (`alerts.min_pct` in `config.json`), the daily scan sends it. A route is only emailed again if it gets 5%+ cheaper, or after 30 days. Set these repository secrets (Settings → Secrets and variables → Actions); the repo is public, so addresses and passwords must never go in the code:
 
 - `ALERT_TO`: recipients, comma-separated
 - `SMTP_USERNAME`: the Gmail address that sends the alerts

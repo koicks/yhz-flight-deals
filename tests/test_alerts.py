@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from datetime import date
@@ -54,6 +55,23 @@ class TestAlerts(unittest.TestCase):
             sent = conn.send_message.call_args[0][0]
             self.assertEqual(sent["To"], "a@example.test, b@example.test")
 
+
+    def test_push_skips_without_topic(self):
+        with mock.patch.dict(os.environ, {"NTFY_TOPIC": ""}), mock.patch("urllib.request.urlopen") as u:
+            self.assertFalse(A.send_push([deal("LHR|1 week", 400, 45)], "u"))
+            u.assert_not_called()
+
+    def test_push_posts_json(self):
+        deals = [deal("LHR|1 week", 400, 45), deal("SFO|1 week", 398, 52)]
+        with mock.patch.dict(os.environ, {"NTFY_TOPIC": "secret-topic"}), mock.patch("urllib.request.urlopen") as u:
+            self.assertTrue(A.send_push(deals, "https://site/"))
+            self.assertEqual(u.call_count, 2)
+            req = u.call_args_list[0][0][0]
+            body = json.loads(req.data)
+            self.assertEqual(req.full_url, "https://ntfy.sh")
+            self.assertEqual(body["topic"], "secret-topic")
+            self.assertIn("45% off", body["title"])
+            self.assertEqual(body["actions"][0]["url"], "https://site/")
 
 class TestAgeAndTrend(unittest.TestCase):
     def test_deal_age(self):

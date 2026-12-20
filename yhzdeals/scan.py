@@ -227,12 +227,17 @@ def main(argv=None) -> int:
         if to_send:
             print(f"{len(to_send)} new deal(s) at {alert_cfg.get('min_pct', 40)}%+ off: "
                   + ", ".join(f"{f['city']} ${f['price']}" for f in to_send))
-            try:
-                if A.send(A.build_email(to_send, cfg.get("site_url", ""), cfg["origin"])):
-                    save_json(DATA / "alerts.json", A.mark_sent(sent, to_send, today))
-            except Exception as e:  # never fail the scan because of email
-                errors.append(f"email alert: {type(e).__name__}")
-                print("ERROR sending alert:", type(e).__name__, file=sys.stderr)  # no details: may contain addresses, logs are public
+            delivered = False
+            channels = (("email", lambda: A.send(A.build_email(to_send, cfg.get("site_url", ""), cfg["origin"]))),
+                        ("phone", lambda: A.send_push(to_send, cfg.get("site_url", ""))))
+            for name, fn in channels:
+                try:
+                    delivered = fn() or delivered
+                except Exception as e:  # never fail the scan because of alerts
+                    errors.append(f"{name} alert: {type(e).__name__}")
+                    print(f"ERROR sending {name} alert:", type(e).__name__, file=sys.stderr)  # no details: logs are public
+            if delivered:
+                save_json(DATA / "alerts.json", A.mark_sent(sent, to_send, today))
 
     page = {
         "origin": cfg["origin"],

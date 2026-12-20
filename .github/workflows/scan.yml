@@ -42,6 +42,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           CHECKS_ONLY: ${{ github.event.inputs.checks_only }}
           DATES_ONLY: ${{ github.event.inputs.dates_only }}
         run: |

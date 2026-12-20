@@ -1,4 +1,4 @@
-"""Email alerts for big deals.
+"""Email and phone push alerts for big deals.
 
 Recipients and the mail login come from environment variables (GitHub
 secrets), never from files in this public repo:
@@ -9,14 +9,19 @@ secrets), never from files in this public repo:
     SMTP_HOST       optional, default smtp.gmail.com
     SMTP_PORT       optional, default 465 (SSL)
 
-If any of the first three are missing, alerts are skipped (and not marked sent).
+    NTFY_TOPIC      private ntfy.sh topic name for phone push notifications
+
+Each channel is skipped quietly when its secrets are missing. A deal is marked
+sent if at least one channel delivered it.
 """
 from __future__ import annotations
 
 import html
+import json
 import os
 import smtplib
 import ssl
+import urllib.request
 from datetime import date, timedelta
 from email.message import EmailMessage
 
@@ -108,4 +113,42 @@ def send(msg: EmailMessage) -> bool:
         s.login(user, pw)
         s.send_message(msg)
     print(f"Sent deal alert to {len(to)} recipient(s).")  # never print the addresses: logs are public
+    return True
+
+
+NTFY_SERVER = "https://ntfy.sh"
+PUSH_MAX = 5
+
+
+def build_pushes(deals: list[dict], site_url: str, topic: str) -> list[dict]:
+    """One ntfy notification per deal (JSON publish, so accented city names are fine)."""
+    out = []
+    for f in deals[:PUSH_MAX]:
+        stops = "Nonstop" if f.get("stops") == 0 else ""
+        more = len(f.get("other_dates") or [])
+        body = (f"{_money(f['price'])} round trip, usually {_money(f['usual_price'])}. "
+                f"{_day(f['depart'])} to {_day(f['return'])}. {f.get('airline') or ''} {stops}".strip()
+                + "." + (f" Also on {more} other dates." if more else ""))
+        msg = {"topic": topic,
+               "title": f"{f['city']} {_money(f['price'])} ({f['pct_below']}% off)",
+               "message": body,
+               "tags": ["airplane"],
+               "click": f.get("google_flights_url") or site_url}
+        if site_url:
+            msg["actions"] = [{"action": "view", "label": "All deals", "url": site_url}]
+        out.append(msg)
+    return out
+
+
+def send_push(deals: list[dict], site_url: str) -> bool:
+    topic = os.environ.get("NTFY_TOPIC", "").strip()
+    if not topic:
+        print("Phone alerts not set up (NTFY_TOPIC secret missing); skipping.")
+        return False
+    for m in build_pushes(deals, site_url, topic):
+        req = urllib.request.Request(NTFY_SERVER, data=json.dumps(m).encode(),
+                                     headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=30) as r:
+            r.read()
+    print(f"Sent {min(len(deals), PUSH_MAX)} phone alert(s).")  # never print the topic: logs are public
     return True

@@ -268,7 +268,7 @@ def date_key(f: dict) -> str:
     return f"{f['dest']}|{f.get('nights')}"
 
 
-def calendar_window(f: dict, today: date, days: int = 28) -> tuple[str, str]:
+def calendar_window(f: dict, today: date, days: int = 42) -> tuple[str, str]:
     dep = date.fromisoformat(f["depart"])
     start = max(dep - timedelta(days=days), today + timedelta(days=1))
     return start.isoformat(), (dep + timedelta(days=days)).isoformat()

@@ -165,7 +165,7 @@ class TestDeals(unittest.TestCase):
         self.assertEqual([D.date_key(f) for f in D.pick_date_checks(ev, {}, self.today, 2)], ["LHR|7"])
         self.assertEqual(D.pick_date_checks(ev, {"LHR|7": {"checked": "2026-12-19"}}, self.today, 2), [])
         self.assertEqual(len(D.pick_date_checks(ev, {"LHR|7": {"checked": "2026-12-10"}}, self.today, 2)), 1)
-        self.assertEqual(D.calendar_window(ev[0], self.today), ("2027-01-13", "2027-03-10"))
+        self.assertEqual(D.calendar_window(ev[0], self.today), ("2026-12-30", "2027-03-24"))
         near = {**ev[0], "depart": "2026-12-25"}
         self.assertEqual(D.calendar_window(near, self.today)[0], "2026-12-21")
 

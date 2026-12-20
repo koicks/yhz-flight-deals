@@ -298,14 +298,17 @@ function bags(b) {
 function moreDates(f) {
   const o = f.other_dates || [];
   if (!o.length) return "";
-  const same = o.filter(d => d.price === f.price).length;
-  const label = same ? `Also ${money(f.price)} on ${same} other date${same === 1 ? "" : "s"}` : `${o.length} other date${o.length === 1 ? "" : "s"} still on sale`;
+  const same = o.filter(d => d.price === f.price).length, low = Math.min(...o.map(d => d.price));
+  const n = o.length, dates = `${n} other date${n === 1 ? "" : "s"}`;
+  const label = low < f.price ? `From ${money(low)} on other dates (${n} in all)`
+              : same === n ? `Also ${money(f.price)} on ${dates}`
+              : same ? `Also ${money(f.price)} on ${same} other date${same === 1 ? "" : "s"} (${n} on sale in all)` : `${dates} still on sale`;
   const rows = o.map(d => {
     const u = safeUrl(d.google_flights_url, "www.google.com/");
     const txt = `${esc(day(d.depart))} to ${esc(day(d.return))}`;
-    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>` : txt}<b${d.price === f.price ? ' class="same"' : ""}>${money(d.price)}</b></li>`;
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>` : txt}<b${d.price <= f.price ? ' class="same"' : ""}>${money(d.price)}</b></li>`;
   }).join("");
-  return `<details class="dates"><summary>${esc(label)}${same && o.length > same ? ` (+${o.length - same} more)` : ""}</summary><ul>${rows}</ul></details>`;
+  return `<details class="dates"><summary>${esc(label)}</summary><ul>${rows}</ul></details>`;
 }
 
 function hideBrokenImages(root) {

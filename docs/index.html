@@ -144,7 +144,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .c6 .tp{display:flex;justify-content:space-between;align-items:start;gap:6px}
 .c6 .tl{display:flex;flex-direction:column;align-items:start;gap:5px}
 .c6 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent)}
-.c6 .tag.g{background:var(--green)}
+.c6 .tag.g{background:#1fa463}
 .c6 .bt{display:flex;justify-content:space-between;align-items:end;gap:8px}
 .c6 .city6{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1}
 .c6 .price6{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1;font-size:40px}
@@ -166,6 +166,8 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .bi.unk i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#fff;color:#b45309;font:700 8px/10px Barlow,sans-serif;font-style:normal;text-align:center}
 
 .c6{border-radius:18px;text-decoration:none}
+.c6 .img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c6 .tag{position:static;color:#fff}
 .c6 .tag.w{background:#fff;color:#0e1b24}
 .c6 .bt{padding-right:62px}
 .kick6{font-size:12px;font-weight:700;text-transform:none;color:#ffd36b}
@@ -334,7 +336,7 @@ function card(f, kick) {
   return `<article class="pc">
     <a class="c6" ${g ? `href="${esc(g)}" target="_blank" rel="noopener"` : ""} aria-label="${esc(f.city)}, ${money(f.price)}, ${esc(f.pct_below)}% off. Opens Google Flights">
       ${img ? `<img class="img" src="${esc(img)}" alt="" loading="lazy">` : ""}
-      <div class="tp"><div class="tl"><span class="tag">${esc(f.pct_below)}% off</span>${f.stops === 0 ? `<span class="tag g">Nonstop</span>` : ""}${f.days_listed === 0 ? `<span class="tag w">New</span>` : ""}</div>${bagIcons(f)}</div>
+      <div class="tp"><div class="tl"><span class="tag">${esc(f.pct_below)}% off</span>${f.stops === 0 ? `<span class="tag g">Nonstop</span>` : ""}</div>${bagIcons(f)}</div>
       <div class="bt"><div>${kick ? `<div class="kick6">${esc(kick)}</div>` : ""}<div class="city6">${esc(f.city)}</div>
         <div class="meta6">${esc(day(f.depart))} – ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
         <div class="price6">${money(f.price)}</div></div></div>

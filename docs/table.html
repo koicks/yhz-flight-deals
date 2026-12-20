@@ -98,18 +98,18 @@ const carry = b => !b || b.carry_on == null ? "Check" : b.carry_on ? "Included" 
 // [key, label, numeric?, value for sorting]
 const COLS = [
   ["city", "Destination", false, r => r.city],
-  ["country", "Country", false, r => r.country],
-  ["continent", "Continent", false, r => r.continent],
+  ["pct", "% off", true, r => r.pct],
+  ["price", "Price", true, r => r.price],
+  ["usual", "Usual", true, r => r.usual],
+  ["saved", "You save", true, r => r.usual - r.price],
   ["depart", "Depart", false, r => r.depart],
   ["ret", "Return", false, r => r.ret],
   ["nights", "Nights", true, r => r.nights],
-  ["price", "Price", true, r => r.price],
-  ["usual", "Usual", true, r => r.usual],
-  ["pct", "% off", true, r => r.pct],
-  ["saved", "You save", true, r => r.usual - r.price],
   ["stops", "Stops", true, r => r.stops ?? 9],
   ["airline", "Airline", false, r => r.airline],
   ["carry", "Carry-on", false, r => carry(r.bags)],
+  ["country", "Country", false, r => r.country],
+  ["continent", "Continent", false, r => r.continent],
   ["source", "Found by", false, r => r.source],
   ["link", "", false, r => 0],
 ];
@@ -168,18 +168,18 @@ function render() {
   header();
   $("body").innerHTML = list.length ? list.map(r => `<tr>
     <td class="city">${esc(r.city)} <span class="dim">${esc(r.dest)}</span></td>
-    <td>${esc(r.country)}</td>
-    <td>${esc(r.continent)}</td>
+    <td class="num pct">${esc(r.pct)}%</td>
+    <td class="num"><b>${money(r.price)}</b></td>
+    <td class="num dim">${money(r.usual)}</td>
+    <td class="num">${money(r.usual - r.price)}</td>
     <td>${esc(day(r.depart))}</td>
     <td>${esc(day(r.ret))}</td>
     <td class="num">${esc(r.nights)}</td>
-    <td class="num"><b>${money(r.price)}</b></td>
-    <td class="num dim">${money(r.usual)}</td>
-    <td class="num pct">${esc(r.pct)}%</td>
-    <td class="num">${money(r.usual - r.price)}</td>
     <td class="${r.stops === 0 ? "ns" : ""}${r.approx ? " dim" : ""}" ${r.approx ? 'title="From the original dates; may differ on these dates"' : ""}>${esc(stopsTxt(r.stops))}${r.approx ? "*" : ""}</td>
     <td class="${r.approx ? "dim" : ""}">${esc(r.airline)}${r.approx ? "*" : ""}</td>
     <td><span class="pill ${carry(r.bags) === "Included" ? "y" : ""}">${esc(carry(r.bags))}</span></td>
+    <td>${esc(r.country)}</td>
+    <td>${esc(r.continent)}</td>
     <td class="dim">${esc(r.source)}</td>
     <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Google Flights</a>` : ""}</td>
   </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">No deals match these filters.</td></tr>`;

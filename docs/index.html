@@ -115,6 +115,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 
 
 .dates{margin:4px 0 2px;font-size:14px}
+.meta.small{font-size:13px;font-style:italic}
 .dates summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-height:32px;display:flex;align-items:center;list-style-position:inside}
 .dates ul{list-style:none;margin:4px 0 0;padding:0;max-height:190px;overflow-y:auto;border-top:1px solid var(--line)}
 .dates li{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
@@ -284,6 +285,7 @@ function card(f, kick) {
       <div class="meta">${esc(day(f.depart))} to ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
       ${bags(f.bags)}
       ${moreDates(f)}
+      ${f.details_from_other_dates ? `<div class="meta small">Airline and stops are from other dates, so check them on Google.</div>` : ""}
       <div class="meta">${ns ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}</div>
       ${g ? `<div class="go"><a href="${esc(g)}" target="_blank" rel="noopener">See it on Google Flights</a></div>` : ""}
     </div></article>`;

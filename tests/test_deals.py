@@ -158,6 +158,21 @@ class TestDeals(unittest.TestCase):
         self.assertIn("2027-02-12", out["LHR"]["other_dates"][0]["google_flights_url"])
         self.assertEqual(out["YYZ"]["other_dates"], [])
 
+    def test_cheaper_other_date_becomes_headline(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}
+        cal = {"LHR|7": {"checked": "2026-12-20", "prices": [
+            {"depart": "2027-02-20", "return": "2027-02-27", "price": 400},
+            {"depart": "2027-02-18", "return": "2027-02-25", "price": 400},
+            {"depart": "2027-02-12", "return": "2027-02-19", "price": 600}]}}
+        out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"], cal)}
+        lhr = out["LHR"]
+        self.assertEqual((lhr["depart"], lhr["price"], lhr["pct_below"]), ("2027-02-18", 400, 52))
+        self.assertTrue(lhr["details_from_other_dates"])
+        self.assertEqual([(d["depart"], d["price"]) for d in lhr["other_dates"]],
+                         [("2027-02-20", 400), ("2027-02-10", 480), ("2027-02-12", 600)])
+        self.assertIn("2027-02-18", lhr["google_flights_url"])
+
     def test_pick_date_checks_and_window(self):
         fares = D.parse_explore(EXPLORE, self.search, CFG)
         ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}

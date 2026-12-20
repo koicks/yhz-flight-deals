@@ -256,6 +256,8 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
         f["price_per_km"] = round(f["price"] / f["distance_km"], 3) if f.get("distance_km") else None
         f["bags"] = bag_info(f.get("airline") or "", f.get("lon"))
         f["other_dates"] = other_dates(f, (dates or {}).get(date_key(f)), min_pct, today, origin, currency) if f["deal"] else []
+        if f["other_dates"] and f["other_dates"][0]["price"] < f["price"]:
+            f = promote_cheapest_dates(f)
         out.append(f)
     out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] if f["pct_below"] is not None else -999), f["price"]))
     return out
@@ -313,3 +315,22 @@ def other_dates(f: dict, cal: dict | None, min_pct: float, today: date, origin: 
     rows.sort(key=lambda p: (p["price"], p["depart"]))
     return [{**p, "google_flights_url": google_flights_url(origin, f["dest"], p["depart"], p["return"], currency)}
             for p in rows[:limit]]
+
+
+def promote_cheapest_dates(f: dict) -> dict:
+    """The date grid found cheaper dates than the explore search: make the
+    cheapest (earliest among ties) the headline, and move the original dates
+    into the other-dates list. Airline and stops came from the original
+    dates, so flag that they may differ."""
+    best = f["other_dates"][0]
+    original = {"depart": f["depart"], "return": f["return"], "price": f["price"],
+                "google_flights_url": f["google_flights_url"]}
+    rest = f["other_dates"][1:] + [original]
+    rest.sort(key=lambda p: (p["price"], p["depart"]))
+    g = dict(f, depart=best["depart"], **{"return": best["return"]}, price=best["price"],
+             google_flights_url=best["google_flights_url"], other_dates=rest, details_from_other_dates=True)
+    g["pct_below"] = round((g["usual_price"] - g["price"]) / g["usual_price"] * 100)
+    g["deal_reason"] = f"{g['pct_below']}% under the usual ${g['usual_price']:,}"
+    if g.get("distance_km"):
+        g["price_per_km"] = round(g["price"] / g["distance_km"], 3)
+    return g

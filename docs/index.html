@@ -67,7 +67,7 @@ button,select,input{font:inherit;font-size:16px}
 .arrows{display:flex;gap:6px;flex:none}
 .arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:20px}
 .scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:thin}
-.scroller>.card{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+.scroller>.pc{flex:0 0 min(250px,74vw);scroll-snap-align:start}
 
 
 /* continents */
@@ -135,6 +135,56 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .trend .u{stroke:var(--muted);stroke-dasharray:4 3;stroke-width:1;vector-effect:non-scaling-stroke}
 .trend .d{fill:var(--accent)}
 .trend span{font-size:12px;color:var(--muted)}
+
+/* 6 postcard v2 */
+.pc{position:relative}
+.c6{height:330px;border-radius:18px;overflow:hidden;position:relative;background:var(--sea2);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:12px}
+.c6::after{content:"";position:absolute;inset:0;background:linear-gradient(#0006,transparent 32%,transparent 45%,#000c)}
+.c6>*:not(.img){position:relative;z-index:1}
+.c6 .tp{display:flex;justify-content:space-between;align-items:start;gap:6px}
+.c6 .tl{display:flex;flex-direction:column;align-items:start;gap:5px}
+.c6 .tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--accent)}
+.c6 .tag.g{background:var(--green)}
+.c6 .bt{display:flex;justify-content:space-between;align-items:end;gap:8px}
+.c6 .city6{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:30px;line-height:1}
+.c6 .price6{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1;font-size:40px}
+.c6 .meta6{font-size:14px;opacity:.92}
+.more6{position:absolute;right:12px;bottom:12px;z-index:2;text-align:center;background:#ffffffe6;color:#0e1b24;border:0;border-radius:10px;padding:4px 9px;line-height:1.1;cursor:pointer;font-family:Barlow,sans-serif;min-width:52px;min-height:44px}
+.more6 b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.more6 span{font-size:11px;font-weight:700}
+.more6:hover{background:#fff}
+.bags6{display:flex;gap:3px}
+.bi{position:relative;width:20px;height:20px;border-radius:5px;display:grid;place-items:center;flex:none}
+.bi svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bi.yes{background:#1fa463}
+.bi.no{background:#0b1620cc}
+.bi.no svg{opacity:.55}
+.bi.no::before,.bi.no::after{content:"";position:absolute;left:2px;right:2px;top:calc(50% - 1px);height:2px;background:#ff3b30;border-radius:2px;box-shadow:0 0 0 1px #0b162088}
+.bi.no::before{transform:rotate(45deg)}
+.bi.no::after{transform:rotate(-45deg)}
+.bi.unk{background:#f59e0b}
+.bi.unk i{position:absolute;right:-3px;top:-3px;width:10px;height:10px;border-radius:50%;background:#fff;color:#b45309;font:700 8px/10px Barlow,sans-serif;font-style:normal;text-align:center}
+
+.c6{border-radius:18px;text-decoration:none}
+.c6 .tag.w{background:#fff;color:#0e1b24}
+.c6 .bt{padding-right:62px}
+.kick6{font-size:12px;font-weight:700;text-transform:none;color:#ffd36b}
+.sheet{position:fixed;inset:0;z-index:20;background:#0009;display:flex;align-items:end;justify-content:center;padding:16px}
+.sheet[hidden]{display:none}
+.sheetbox{position:relative;background:var(--bg);color:var(--ink);border-radius:16px;width:min(520px,100%);max-height:85vh;overflow-y:auto;padding:20px 20px 22px}
+@media(min-width:700px){.sheet{align-items:center}}
+.sheetbox h2{font-size:32px;padding-right:40px}
+.sheetbox h2 span{font-family:Barlow,sans-serif;font-size:16px;font-weight:500;color:var(--muted)}
+.sheetbox h3{font-size:20px;margin:14px 0 4px}
+.sheetbox .s1{margin:6px 0 2px;font-size:17px}
+.sheetbox .s2{margin:0;color:var(--muted);font-size:15px}
+.sheetbox .x{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--panel);color:var(--ink);font-size:26px;cursor:pointer}
+.dl{list-style:none;margin:0 0 14px;padding:0}
+.dl li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.dl li a{font-weight:600}
+.dl li span{display:flex;gap:10px;align-items:baseline}
+.dl em{font-style:normal;color:var(--accent-ink);font-size:14px;font-weight:600}
+.sheetbox .cta{display:flex;justify-content:center}
 
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -212,6 +262,10 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 
 <main class="wrap" id="rows"></main>
 
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="Deal details">
+  <div class="sheetbox"><button id="sheetClose" class="x" aria-label="Close">×</button><div id="sheetBody"></div></div>
+</div>
+
 <section class="how"><div class="wrap">
   <h2>How this works</h2>
   <div class="steps">
@@ -257,42 +311,63 @@ function bestPerDest(list) {
 const bigDiscount = (a, b) => (b.pct_below ?? -99) - (a.pct_below ?? -99) || a.price - b.price;
 const byPrice = (a, b) => a.price - b.price;
 
+const ICON = {
+  personal: '<svg viewBox="0 0 24 24"><path d="M6 9h12l-1 11H7z"/><path d="M9 9V7a3 3 0 0 1 6 0v2"/></svg>',
+  carry: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="12" rx="2"/><path d="M10 7V3h4v4M9 21v-2M15 21v-2M12 10v6"/></svg>',
+  checked: '<svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="13" rx="2"/><path d="M9 7V4h6v3M8 10v7M16 10v7"/></svg>',
+};
+const NAMES = {personal: "Personal item", carry: "Carry-on", checked: "Checked bag"};
+function bagIcon(kind, v) {
+  const cls = v === true ? "yes" : v === false ? "no" : "unk";
+  const what = v === true ? "included" : v === false ? "not included" : "check before booking";
+  return `<span class="bi ${cls}" role="img" aria-label="${NAMES[kind]}: ${what}" title="${NAMES[kind]}: ${what}">${ICON[kind]}${cls === "unk" ? "<i>?</i>" : ""}</span>`;
+}
+const bagIcons = f => { const b = f.bags || {}; return `<div class="bags6">${bagIcon("personal", b.personal)}${bagIcon("carry", b.carry_on)}${bagIcon("checked", b.checked)}</div>`; };
+
+const CARDS = new Map();  // id -> fare, for the details sheet
 function card(f, kick) {
   const img = safeUrl(f.thumbnail, "encrypted-tbn");
   const g = safeUrl(f.google_flights_url, "www.google.com/");
-  const ns = f.stops === 0;
-  return `<article class="card deal${ns ? " nonstop" : ""}">
-    <div class="pic">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : ""}<span class="code">${esc(f.dest)}</span>
-      <span class="tag">${esc(f.pct_below)}% off</span>${ns ? `<span class="nsb">Nonstop</span>` : ""}</div>
-    <div class="cb">
-      ${kick ? `<div class="kick">${esc(kick)}</div>` : ""}
-      <div class="city">${esc(f.city)}${age(f)}</div>
-      <div class="country">${esc(f.country)}</div>
-      <div class="price">${money(f.price)}<small>round trip</small></div>
-      <div class="save"><b>${esc(f.pct_below)}% under</b> the usual ${money(f.usual_price)}</div>
-      <div class="meta">${esc(day(f.depart))} to ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
-      ${bags(f.bags)}
-      ${moreDates(f)}
-      ${trend(f)}
-      ${f.details_from_other_dates ? `<div class="meta small">Airline and stops are from other dates, so check them on Google.</div>` : ""}
-      <div class="meta">${ns ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}</div>
-      ${g ? `<div class="go"><a href="${esc(g)}" target="_blank" rel="noopener">See it on Google Flights</a></div>` : ""}
-    </div></article>`;
+  const n = (f.other_dates || []).length;
+  const id = "c" + CARDS.size;
+  CARDS.set(id, f);
+  return `<article class="pc">
+    <a class="c6" ${g ? `href="${esc(g)}" target="_blank" rel="noopener"` : ""} aria-label="${esc(f.city)}, ${money(f.price)}, ${esc(f.pct_below)}% off. Opens Google Flights">
+      ${img ? `<img class="img" src="${esc(img)}" alt="" loading="lazy">` : ""}
+      <div class="tp"><div class="tl"><span class="tag">${esc(f.pct_below)}% off</span>${f.stops === 0 ? `<span class="tag g">Nonstop</span>` : ""}${f.days_listed === 0 ? `<span class="tag w">New</span>` : ""}</div>${bagIcons(f)}</div>
+      <div class="bt"><div>${kick ? `<div class="kick6">${esc(kick)}</div>` : ""}<div class="city6">${esc(f.city)}</div>
+        <div class="meta6">${esc(day(f.depart))} – ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
+        <div class="price6">${money(f.price)}</div></div></div>
+    </a>
+    ${n ? `<button class="more6" data-card="${id}" aria-label="See ${n} more dates for ${esc(f.city)}"><b>+${n}</b><span>more<br>dates</span></button>` : ""}
+  </article>`;
 }
 
-function bags(b) {
-  if (!b || b.personal == null) return `<div class="bags"><span class="bag unk" title="We don't know this airline's bag rules. Check on Google Flights.">Bags: check before booking</span></div>`;
-  const chip = (ok, name) => `<span class="bag ${ok ? "yes" : "no"}">${ok ? name[0].toUpperCase() + name.slice(1) + " included" : "No " + name}</span>`;
-  return `<div class="bags" title="Usually, for this airline's cheapest fare. Confirm on Google Flights.">${chip(b.personal, "personal item")}${chip(b.carry_on, "carry-on")}${chip(b.checked, "checked bag")}</div>`;
+function openSheet(f) {
+  const g = safeUrl(f.google_flights_url, "www.google.com/");
+  const rows = [{depart: f.depart, return: f.return, price: f.price, google_flights_url: f.google_flights_url}].concat(f.other_dates || [])
+    .map(d => {
+      const u = safeUrl(d.google_flights_url, "www.google.com/");
+      const txt = `${esc(day(d.depart))} – ${esc(day(d.return))}`;
+      const pct = f.usual_price ? Math.round((f.usual_price - d.price) / f.usual_price * 100) : null;
+      return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>` : txt}<span>${pct != null ? `<em>${pct}% off</em>` : ""}<b>${money(d.price)}</b></span></li>`;
+    }).join("");
+  $("sheetBody").innerHTML = `
+    <h2>${esc(f.city)} <span>${esc(f.country)}</span></h2>
+    <p class="s1"><b>${money(f.price)}</b> round trip · ${esc(f.pct_below)}% under the usual ${money(f.usual_price)}</p>
+    <p class="s2">${f.stops === 0 ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}${f.days_listed != null ? ` · ${f.days_listed === 0 ? "new today" : `listed ${esc(f.days_listed)} day${f.days_listed === 1 ? "" : "s"}`}` : ""}</p>
+    ${f.details_from_other_dates ? `<p class="s2"><i>Airline and stops are from other dates, so check them on Google.</i></p>` : ""}
+    ${trend(f)}
+    <h3>All dates at a deal price (${esc(f.nights)} nights)</h3>
+    <ul class="dl">${rows}</ul>
+    ${g ? `<a class="cta" href="${esc(g)}" target="_blank" rel="noopener">See the best dates on Google Flights</a>` : ""}`;
+  $("sheet").hidden = false;
+  $("sheetClose").focus();
 }
-
-function age(f) {
-  if (f.days_listed == null) return "";
-  return f.days_listed === 0 ? ` <span class="age new">New today</span>`
-       : ` <span class="age">Listed ${esc(f.days_listed)} day${f.days_listed === 1 ? "" : "s"}</span>`;
-}
+function closeSheet() { $("sheet").hidden = true; }
 
 function trend(f) {
+
   const t = (f.trend || []).filter(p => p && p[1] > 0);
   if (t.length < 5) return "";
   const W = 240, H = 40, ps = t.map(p => p[1]).concat(f.price);
@@ -306,24 +381,8 @@ function trend(f) {
     <span>Price over the last ${t.length} days${f.usual_price ? ", dashed line is usual" : ""}</span></div>`;
 }
 
-function moreDates(f) {
-  const o = f.other_dates || [];
-  if (!o.length) return "";
-  const same = o.filter(d => d.price === f.price).length, low = Math.min(...o.map(d => d.price));
-  const n = o.length, dates = `${n} other date${n === 1 ? "" : "s"}`;
-  const label = low < f.price ? `From ${money(low)} on other dates (${n} in all)`
-              : same === n ? `Also ${money(f.price)} on ${dates}`
-              : same ? `Also ${money(f.price)} on ${same} other date${same === 1 ? "" : "s"} (${n} on sale in all)` : `${dates} still on sale`;
-  const rows = o.map(d => {
-    const u = safeUrl(d.google_flights_url, "www.google.com/");
-    const txt = `${esc(day(d.depart))} to ${esc(day(d.return))}`;
-    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>` : txt}<b${d.price <= f.price ? ' class="same"' : ""}>${money(d.price)}</b></li>`;
-  }).join("");
-  return `<details class="dates"><summary>${esc(label)}</summary><ul>${rows}</ul></details>`;
-}
-
 function hideBrokenImages(root) {
-  root.querySelectorAll(".pic img").forEach(i => i.addEventListener("error", () => i.remove(), {once: true}));
+  root.querySelectorAll(".pc img").forEach(i => i.addEventListener("error", () => i.remove(), {once: true}));
 }
 
 function hero() {
@@ -419,7 +478,7 @@ function rowHtml(id, title, sub, cards) {
     <div class="scroller" id="${id}" tabindex="0">${cards}</div></div>`;
 }
 
-function renderAll() { hero(); stats(); rows(); drawMap(); }
+function renderAll() { CARDS.clear(); hero(); stats(); rows(); drawMap(); }
 
 function start(data) {
   D = data || {}; fares = (D.fares || []).filter(f => f && f.price);
@@ -434,6 +493,13 @@ function start(data) {
   fromHash();
   renderAll();
   const ro = new ResizeObserver(drawMap); ro.observe($("map"));
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".more6");
+    if (b && CARDS.has(b.dataset.card)) openSheet(CARDS.get(b.dataset.card));
+    else if (e.target === $("sheet")) closeSheet();
+  });
+  $("sheetClose").addEventListener("click", closeSheet);
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
   $("region").addEventListener("change", () => {
     history.replaceState(null, "", region() ? "#" + region() : location.pathname + location.search);
     renderAll();

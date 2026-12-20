@@ -79,7 +79,7 @@ td a{color:var(--ink);font-weight:600}
   </div>
   <div class="count" id="count"></div>
   <div class="scroll"><table id="tbl"><thead><tr id="hdr"></tr></thead><tbody id="body"></tbody></table></div>
-  <p class="fine">Prices are round trips for one adult in CAD, as Google Flights showed them on the scan date. Rows marked "other dates" come from Google's date grid for the same trip length; their airline and stops are from the original dates and may differ. Bag info is what the airline's cheapest fare usually includes. Always confirm on Google Flights.</p>
+  <p class="fine">Prices are round trips for one adult in CAD, as Google Flights showed them on the scan date. Rows marked "other dates" come from Google's date grid for the same trip length; their airline, stops and flight time are from the original dates and may differ. Flight time is the outbound flight, including layovers. Bag info is what the airline's cheapest fare usually includes. Always confirm on Google Flights.</p>
 </main>
 
 <script src="continents.js"></script>
@@ -94,6 +94,7 @@ const monthName = k => { const [y, m] = k.split("-").map(Number); return new Dat
 const safeUrl = u => typeof u === "string" && u.startsWith("https://www.google.com/") ? u : null;
 const contName = id => (CONTINENTS.find(c => c[0] === id) || [, ""])[1];
 const stopsTxt = n => n === 0 ? "Nonstop" : n === 1 ? "1 stop" : n != null ? n + " stops" : "";
+const hrs = m => m ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : "";
 const carry = b => !b || b.carry_on == null ? "Check" : b.carry_on ? "Included" : "Extra";
 
 // [key, label, numeric?, value for sorting]
@@ -107,6 +108,7 @@ const COLS = [
   ["ret", "Return", false, r => r.ret],
   ["nights", "Nights", true, r => r.nights],
   ["stops", "Stops", true, r => r.stops ?? 9],
+  ["dur", "Flight time", true, r => r.dur ?? 99999],
   ["airline", "Airline", false, r => r.airline],
   ["carry", "Carry-on", false, r => carry(r.bags)],
   ["country", "Country", false, r => r.country],
@@ -128,7 +130,7 @@ function buildRows(fares) {
       city: f.city, country: f.country, dest: f.dest, continent: contName(continentOf(f)),
       depart: d.depart, ret: d.return, nights: f.nights, price: d.price, usual: f.usual_price,
       pct: Math.round((f.usual_price - d.price) / f.usual_price * 100),
-      stops: f.stops, airline: f.airline, bags: f.bags, source: src, listed: f.days_listed,
+      stops: f.stops, airline: f.airline, bags: f.bags, source: src, listed: f.days_listed, dur: f.duration_min,
       approx: src !== "Daily scan" || !!f.details_from_other_dates, url: safeUrl(d.google_flights_url),
     });
   };
@@ -178,6 +180,7 @@ function render() {
     <td>${esc(day(r.ret))}</td>
     <td class="num">${esc(r.nights)}</td>
     <td class="${r.stops === 0 ? "ns" : ""}${r.approx ? " dim" : ""}" ${r.approx ? 'title="From the original dates; may differ on these dates"' : ""}>${esc(stopsTxt(r.stops))}${r.approx ? "*" : ""}</td>
+    <td class="num${r.approx ? " dim" : ""}">${esc(hrs(r.dur))}${r.approx && r.dur ? "*" : ""}</td>
     <td class="${r.approx ? "dim" : ""}">${esc(r.airline)}${r.approx ? "*" : ""}</td>
     <td><span class="pill ${carry(r.bags) === "Included" ? "y" : ""}">${esc(carry(r.bags))}</span></td>
     <td>${esc(r.country)}</td>
@@ -187,14 +190,14 @@ function render() {
     <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Google Flights</a>` : ""}</td>
   </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">No deals match these filters.</td></tr>`;
   const dests = new Set(list.map(r => r.dest)).size;
-  $("count").textContent = `${list.length} date pair${list.length === 1 ? "" : "s"} across ${dests} destination${dests === 1 ? "" : "s"}${list.some(r => r.approx) ? " · * airline and stops are from other dates" : ""}`;
+  $("count").textContent = `${list.length} date pair${list.length === 1 ? "" : "s"} across ${dests} destination${dests === 1 ? "" : "s"}${list.some(r => r.approx) ? " · * airline, stops and flight time are from other dates" : ""}`;
 }
 
 function csv() {
   const list = sorted(filtered());
-  const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Airline","Carry-on","Days listed","Found by","Google Flights"];
+  const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Flight time","Airline","Carry-on","Days listed","Found by","Google Flights"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), r.airline, carry(r.bags), r.listed ?? "", r.source, r.url || ""].map(q).join(",")));
+  const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), hrs(r.dur), r.airline, carry(r.bags), r.listed ?? "", r.source, r.url || ""].map(q).join(",")));
   const blob = new Blob([lines.join("\n")], {type: "text/csv"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

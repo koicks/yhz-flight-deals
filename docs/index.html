@@ -106,6 +106,13 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 #rows .row{padding:30px 0 4px}
 #rows .rowhead h3{font-size:clamp(28px,4vw,38px)}
 
+
+.bags{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 2px}
+.bag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;line-height:1.4}
+.bag.yes{background:light-dark(#e2f5ea,#143a28);color:light-dark(#137a48,#5fdc9b)}
+.bag.no{background:light-dark(#eef1f4,#1d2c38);color:var(--muted)}
+.bag.unk{background:light-dark(#fff4d6,#3a3015);color:light-dark(#8a6400,#ffd36b)}
+
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card.deal{box-shadow:0 0 0 2px var(--accent)}
@@ -188,7 +195,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
     <div><h3>Compared to usual</h3><p>The usual price is the median of what we've seen on that route, or Google's own price history until we have a few days of ours. A fare is only listed when it's at least 20% under that and below Google's "typical" range.</p></div>
     <div><h3>Book on Google</h3><p>Tap any fare to open the same dates on Google Flights. Prices move fast, so check there before you book.</p></div>
   </div>
-  <p class="fine">Prices are the lowest economy round-trip fares shown for one adult on the day of the scan, in CAD, with no checked bags.</p>
+  <p class="fine">Prices are the lowest economy round-trip fares shown for one adult on the day of the scan, in CAD. Bag badges show what that airline's cheapest fare usually includes (Air Canada, WestJet, Porter and Flair); upgrading the fare or adding bags costs extra, so confirm on Google Flights.</p>
 </div></section>
 
 <script>
@@ -267,9 +274,16 @@ function card(f, kick) {
       <div class="price">${money(f.price)}<small>round trip</small></div>
       <div class="save"><b>${esc(f.pct_below)}% under</b> the usual ${money(f.usual_price)}</div>
       <div class="meta">${esc(day(f.depart))} to ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
+      ${bags(f.bags)}
       <div class="meta">${ns ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}</div>
       ${g ? `<div class="go"><a href="${esc(g)}" target="_blank" rel="noopener">See it on Google Flights</a></div>` : ""}
     </div></article>`;
+}
+
+function bags(b) {
+  if (!b || b.personal == null) return `<div class="bags"><span class="bag unk" title="We don't know this airline's bag rules. Check on Google Flights.">Bags: check before booking</span></div>`;
+  const chip = (ok, name) => `<span class="bag ${ok ? "yes" : "no"}">${ok ? name[0].toUpperCase() + name.slice(1) + " included" : "No " + name}</span>`;
+  return `<div class="bags" title="Usually, for this airline's cheapest fare. Confirm on Google Flights.">${chip(b.personal, "personal item")}${chip(b.carry_on, "carry-on")}${chip(b.checked, "checked bag")}</div>`;
 }
 
 function hideBrokenImages(root) {

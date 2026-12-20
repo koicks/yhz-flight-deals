@@ -87,6 +87,39 @@ def cheapest_per_route(fares: list[dict]) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- #
+# Bags (rule of thumb for each airline's cheapest fare)
+# --------------------------------------------------------------------------- #
+# What the cheapest fare usually includes. True = included, False = extra fee.
+# Long-haul means Europe/Africa/Asia (east of 30°W). Sources, checked Dec 2026:
+#   Air Canada Economy Basic: personal item only within Canada/US/sun;
+#     carry-on on other international routes. aircanada.com "Economy Basic"
+#   WestJet UltraBasic: personal item only, carry-on to/from Europe or Asia.
+#     westjet.com/en-ca/baggage/carry-on
+#   Porter Basic: personal item only, carry-on to/from Europe and Africa.
+#     flyporter.com "Our Fare Options"
+#   Flair: personal item only; carry-on and checked bags extra.
+# None of these include a checked bag in the cheapest fare.
+BAG_RULES = {
+    "Air Canada": lambda long_haul: long_haul,
+    "WestJet": lambda long_haul: long_haul,
+    "Porter Airlines": lambda long_haul: long_haul,
+    "Flair Airlines": lambda long_haul: False,
+}
+
+
+def bag_info(airline: str, dest_lon: float | None) -> dict:
+    """Return {"personal": bool|None, "carry_on": bool|None, "checked": bool|None}.
+
+    None means we don't know (an airline we have no rule for)."""
+    names = [a.strip() for a in airline.replace(" and ", ",").split(",") if a.strip()]
+    if not names or any(n not in BAG_RULES for n in names):
+        return {"personal": None, "carry_on": None, "checked": None}
+    long_haul = dest_lon is not None and dest_lon > -30
+    carry = all(BAG_RULES[n](long_haul) for n in names)  # most restrictive airline wins
+    return {"personal": True, "carry_on": carry, "checked": False}
+
+
+# --------------------------------------------------------------------------- #
 # History
 # --------------------------------------------------------------------------- #
 def update_history(history: dict, fares: list[dict], today: date, keep_days: int) -> None:
@@ -218,6 +251,7 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
         f["deal"] = bool(pct is not None and pct >= min_pct and below_google)
         f["deal_reason"] = f"{f['pct_below']}% under the usual ${f['usual_price']:,}" if f["deal"] else ""
         f["price_per_km"] = round(f["price"] / f["distance_km"], 3) if f.get("distance_km") else None
+        f["bags"] = bag_info(f.get("airline") or "", f.get("lon"))
         out.append(f)
     out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] if f["pct_below"] is not None else -999), f["price"]))
     return out

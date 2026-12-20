@@ -132,6 +132,15 @@ class TestDeals(unittest.TestCase):
         self.assertEqual(paced_budget({"plan_searches_left": 24, "plan_renewal_date": None}, today, 7)[0], 2)
         self.assertEqual(paced_budget({}, today, 7)[0], 7)
 
+    def test_bag_info(self):
+        self.assertEqual(D.bag_info("Flair Airlines", -79), {"personal": True, "carry_on": False, "checked": False})
+        self.assertEqual(D.bag_info("WestJet", -0.4)["carry_on"], True)        # London
+        self.assertEqual(D.bag_info("Air Canada", -86)["carry_on"], False)     # Cancun
+        self.assertEqual(D.bag_info("Air Canada and Porter Airlines", -0.4)["carry_on"], True)
+        self.assertEqual(D.bag_info("Air Canada and Flair Airlines", -0.4)["carry_on"], False)
+        self.assertIsNone(D.bag_info("United and WestJet", -70)["carry_on"])  # unknown airline
+        self.assertIsNone(D.bag_info("", -70)["personal"])
+
     def test_history_pruned(self):
         h = {"routes": {"A|1 week": {"city": "A", "country": "", "prices": {"2020-01-01": 1}}}}
         D.update_history(h, [], self.today, 180)

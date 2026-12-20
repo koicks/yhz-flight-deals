@@ -31,6 +31,10 @@ button,select,input{font:inherit;font-size:16px}
 .logo b{background:var(--accent);color:#fff;padding:0 7px;border-radius:5px}
 .top small{opacity:.8;font-size:14px;text-align:right}
 
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:#ffffff22}
+@media(max-width:560px){.top small{display:none}}
 /* hero */
 .hero{background:var(--sea);color:var(--on-sea);padding:10px 0 34px}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
@@ -175,6 +179,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 <body>
 <header class="top"><div class="wrap">
   <div class="logo"><b>YHZ</b> Flight Deals</div>
+  <nav class="tabs"><a href="./" class="on">Deals</a><a href="table.html">Table</a></nav>
   <small id="updated">Cheap flights from Halifax</small>
 </div></header>
 <nav class="cnav" aria-label="Choose a destination"><div class="wrap">
@@ -207,6 +212,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
   <p class="fine">Prices are the lowest economy round-trip fares shown for one adult on the day of the scan, in CAD. Bag badges show what that airline's cheapest fare usually includes (Air Canada, WestJet, Porter and Flair); upgrading the fare or adding bags costs extra, so confirm on Google Flights.</p>
 </div></section>
 
+<script src="continents.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -219,37 +225,9 @@ const stopsTxt = n => n === 0 ? "Nonstop" : n === 1 ? "1 stop" : n != null ? n +
 const hrs = m => m ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : "";
 const safeUrl = (u, host) => typeof u === "string" && u.startsWith("https://" + host) ? u : null;
 
-const EUROPE = new Set(["United Kingdom","Ireland","France","Spain","Portugal","Italy","Germany","Netherlands","Belgium","Switzerland","Austria","Denmark","Norway","Sweden","Finland","Iceland","Greece","Croatia","Czechia","Poland","Hungary","Malta","Türkiye","Turkey","Slovenia","Slovakia","Romania","Bulgaria","Estonia","Latvia","Lithuania","Luxembourg","Montenegro","Albania","Serbia","Bosnia and Herzegovina","North Macedonia","Cyprus","Monaco"]);
 
 
 
-const CONTINENTS = [
-  ["north-america", "North America", "Canada and the US, from quick hops to the West Coast."],
-  ["caribbean-latin-america", "Caribbean & Latin America", "Beaches, all-inclusives and points south."],
-  ["europe", "Europe", "Across the Atlantic, often cheaper than flying west."],
-  ["asia-middle-east", "Asia & Middle East", "Long-haul trips east."],
-  ["africa", "Africa", "Long-haul trips to Africa."],
-  ["oceania", "Oceania", "Australia, New Zealand and the Pacific."],
-];
-const C_BY_COUNTRY = {
-  "north-america": ["United States","Canada","Greenland","Saint Pierre and Miquelon","Bermuda"],
-  "caribbean-latin-america": ["Mexico","Cuba","Dominican Republic","Jamaica","Bahamas","The Bahamas","Aruba","St. Lucia","Saint Lucia","Barbados","Turks and Caicos Islands","Costa Rica","Puerto Rico","Curaçao","Antigua and Barbuda","Cayman Islands","Belize","Panama","Colombia","Sint Maarten","Grenada","U.S. Virgin Islands","British Virgin Islands","Saint Kitts and Nevis","St. Kitts and Nevis","Guatemala","Honduras","El Salvador","Nicaragua","Brazil","Argentina","Chile","Peru","Ecuador","Uruguay","Paraguay","Bolivia","Venezuela","Trinidad and Tobago","Guadeloupe","Martinique","Haiti","Bonaire","Saint Martin","St. Vincent and the Grenadines","Dominica","Anguilla"],
-  "europe": [...EUROPE, "Russia", "Ukraine", "Moldova", "Belarus", "Georgia", "Armenia", "Azerbaijan", "Faroe Islands", "Gibraltar", "Andorra", "San Marino", "Liechtenstein", "Kosovo"],
-  "africa": ["Nigeria","Ghana","Morocco","Egypt","Kenya","South Africa","Ethiopia","Senegal","Tanzania","Tunisia","Algeria","Côte d'Ivoire","Cape Verde","Cabo Verde","Rwanda","Uganda","Cameroon","Mauritius","Seychelles","Namibia","Zimbabwe","Zambia","Madagascar","Liberia","Sierra Leone","Gambia","Togo","Benin","Angola"],
-  "oceania": ["Australia","New Zealand","Fiji","French Polynesia","Samoa","Tonga","Vanuatu","New Caledonia","Cook Islands","Guam"],
-};
-const C_LOOKUP = {};
-for (const [k, list] of Object.entries(C_BY_COUNTRY)) for (const c of list) C_LOOKUP[c] = k;
-function continentOf(f) {
-  if (C_LOOKUP[f.country]) return C_LOOKUP[f.country];
-  const {lat, lon} = f;
-  if (lat == null || lon == null) return "asia-middle-east";
-  if (lon < -30) return lat > 24 ? "north-america" : "caribbean-latin-america";
-  if (lon > 110 && lat < 0) return "oceania";
-  if (lon < 60 && lat > 35) return "europe";
-  if (lon < 52 && lat < 33 && !(lon > 34 && lat > 12)) return "africa";
-  return "asia-middle-east";
-}
 
 
 let D, fares = [], shown = 24;

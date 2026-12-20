@@ -10,7 +10,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from . import deals as D
@@ -100,17 +100,22 @@ def main(argv=None) -> int:
     ap.add_argument("--checks-only", type=int, metavar="N",
                     help="skip the explore searches; spend N searches on Google price checks "
                          "for today's fares (to learn usual prices faster)")
+    ap.add_argument("--dates-only", type=int, metavar="N",
+                    help="skip explore searches and price checks; fetch date grids for up to N current deals")
     args = ap.parse_args(argv)
+    if args.dates_only:
+        args.checks_only = 0
 
     cfg = load_json(ROOT / "config.json", None)
     today = date.fromisoformat(args.today) if args.today else date.today()
     history = load_json(DATA / "history.json", {"routes": {}})
     insights = load_json(DATA / "insights.json", {})
+    dates = load_json(DATA / "dates.json", {})
     usage = load_json(DATA / "usage.json", {})
     month_key = today.strftime("%Y-%m")
     used = usage.get(month_key, 0)
 
-    per_run = args.checks_only if args.checks_only else cfg["max_searches_per_run"]
+    per_run = args.dates_only or args.checks_only or cfg["max_searches_per_run"]
     budget = min(per_run, cfg["monthly_search_cap"] - used)
     searches = [(s, explore_params(s, cfg, today)) for s in cfg["explore_searches"]]
 
@@ -134,7 +139,7 @@ def main(argv=None) -> int:
                 budget = min(budget, paced)
             except Exception as e:  # account check is best-effort
                 print(f"Could not read SerpApi account ({e}); using local cap", file=sys.stderr)
-            if args.checks_only:
+            if args.checks_only or args.dates_only:
                 searches = []
                 fares = load_json(DATA / "latest.json", [])
             for s, p in searches:
@@ -154,12 +159,14 @@ def main(argv=None) -> int:
                     errors.append(f"{s['label']}: {e}")
                     print("ERROR", s["label"], e, file=sys.stderr)
 
-            if not args.checks_only and fares:
+            if not (args.checks_only or args.dates_only) and fares:
                 fares = D.cheapest_per_route(fares)
                 D.update_history(history, fares, today, cfg["keep_history_days"])
 
-            n_checks = budget if args.checks_only else min(cfg["price_checks_per_run"], budget)
+            n_checks = 0 if args.dates_only else budget if args.checks_only else min(cfg["price_checks_per_run"], budget)
+            n_checks_done = 0
             for f in D.pick_price_checks(fares, insights, today, n_checks):
+                n_checks_done += 1
                 try:
                     data = serpapi.search(flights_params(f, cfg), key)
                     used += 1
@@ -173,7 +180,32 @@ def main(argv=None) -> int:
                     errors.append(f"price check {f['key']}: {e}")
                     print("ERROR price check", f["key"], e, file=sys.stderr)
 
+            # Date grids for new deals: every other departure date still at a deal price.
+            n_dates = budget if args.dates_only else min(cfg.get("date_checks_per_run", 0), budget - n_checks_done)
+            if n_dates > 0 and fares:
+                prelim = D.evaluate(fares, history, insights, today, cfg["deal_rules"])
+                for f in D.pick_date_checks(prelim, dates, today, n_dates):
+                    start, end = D.calendar_window(f, today)
+                    try:
+                        data = serpapi.search({
+                            "engine": "google_flights_calendar", "departure_id": cfg["origin"],
+                            "arrival_id": f["dest"], "type": 1, "round_trip_days": f["nights"],
+                            "date_range_start": start, "date_range_end": end,
+                            "currency": cfg["currency"], "gl": cfg["gl"], "hl": cfg["hl"]}, key)
+                        used += 1
+                        prices = D.parse_calendar(data)
+                        dates[D.date_key(f)] = {"checked": today.isoformat(), "prices": prices}
+                        print(f"Date grid {D.date_key(f)}: {len(prices)} dates")
+                    except serpapi.SerpApiError as e:
+                        used += 1
+                        errors.append(f"date grid {D.date_key(f)}: {e}")
+                        print("ERROR date grid", D.date_key(f), e, file=sys.stderr)
+            # forget grids older than 2 weeks
+            old = (today - timedelta(days=14)).isoformat()
+            dates = {k: v for k, v in dates.items() if v.get("checked", "") >= old}
+
             usage[month_key] = used
+            save_json(DATA / "dates.json", dates)
             save_json(DATA / "history.json", history)
             save_json(DATA / "insights.json", insights)
             save_json(DATA / "usage.json", usage)
@@ -183,7 +215,7 @@ def main(argv=None) -> int:
     if not fares:
         fares = load_json(DATA / "latest.json", [])
 
-    evaluated = D.evaluate(fares, history, insights, today, cfg["deal_rules"])
+    evaluated = D.evaluate(fares, history, insights, today, cfg["deal_rules"], dates, cfg["origin"], cfg["currency"])
     page = {
         "origin": cfg["origin"],
         "currency": cfg["currency"],

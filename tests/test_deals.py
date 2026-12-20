@@ -102,6 +102,7 @@ class TestDeals(unittest.TestCase):
         fares[0]["stops"] = 1
         self.assertEqual(D.pick_price_checks(fares, {}, self.today, 1)[0]["dest"], "YYZ")  # nonstop first
         fares[0]["stops"] = 0
+        self.assertEqual(D.pick_price_checks(fares, {}, self.today, 0), [])
         recent = {"LHR|1 week": {"checked": "2026-12-19"}}
         self.assertEqual(D.pick_price_checks(fares, recent, self.today, 1)[0]["dest"], "YYZ")
 
@@ -140,6 +141,33 @@ class TestDeals(unittest.TestCase):
         self.assertEqual(D.bag_info("Air Canada and Flair Airlines", -0.4)["carry_on"], False)
         self.assertIsNone(D.bag_info("United and WestJet", -70)["carry_on"])  # unknown airline
         self.assertIsNone(D.bag_info("", -70)["personal"])
+
+    def test_other_dates(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}
+        cal = {"LHR|7": {"checked": "2026-12-20", "prices": D.parse_calendar({"prices": [
+            {"outbound_date": "2027-02-10", "return_date": "2027-02-17", "price": 480},   # the deal itself
+            {"outbound_date": "2027-02-12", "return_date": "2027-02-19", "price": 480},
+            {"outbound_date": "2027-02-14", "return_date": "2027-02-21", "price": 650},   # 21% under 825: still a deal
+            {"outbound_date": "2027-02-15", "return_date": "2027-02-22", "price": 700},   # 15% under: not
+            {"outbound_date": "2026-12-19", "return_date": "2026-12-26", "price": 300},   # in the past
+        ]})}}
+        out = {f["dest"]: f for f in D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"], cal)}
+        got = [(d["depart"], d["price"]) for d in out["LHR"]["other_dates"]]
+        self.assertEqual(got, [("2027-02-12", 480), ("2027-02-14", 650)])
+        self.assertIn("2027-02-12", out["LHR"]["other_dates"][0]["google_flights_url"])
+        self.assertEqual(out["YYZ"]["other_dates"], [])
+
+    def test_pick_date_checks_and_window(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"typical_low": 650, "typical_high": 1000}}
+        ev = D.evaluate(fares, {"routes": {}}, ins, self.today, CFG["deal_rules"])
+        self.assertEqual([D.date_key(f) for f in D.pick_date_checks(ev, {}, self.today, 2)], ["LHR|7"])
+        self.assertEqual(D.pick_date_checks(ev, {"LHR|7": {"checked": "2026-12-19"}}, self.today, 2), [])
+        self.assertEqual(len(D.pick_date_checks(ev, {"LHR|7": {"checked": "2026-12-10"}}, self.today, 2)), 1)
+        self.assertEqual(D.calendar_window(ev[0], self.today), ("2027-01-13", "2027-03-10"))
+        near = {**ev[0], "depart": "2026-12-25"}
+        self.assertEqual(D.calendar_window(near, self.today)[0], "2026-12-21")
 
     def test_history_pruned(self):
         h = {"routes": {"A|1 week": {"city": "A", "country": "", "prices": {"2020-01-01": 1}}}}

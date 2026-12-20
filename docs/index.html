@@ -113,6 +113,14 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .bag.no{background:light-dark(#eef1f4,#1d2c38);color:var(--muted)}
 .bag.unk{background:light-dark(#fff4d6,#3a3015);color:light-dark(#8a6400,#ffd36b)}
 
+
+.dates{margin:4px 0 2px;font-size:14px}
+.dates summary{cursor:pointer;font-weight:700;color:var(--accent-ink);min-height:32px;display:flex;align-items:center;list-style-position:inside}
+.dates ul{list-style:none;margin:4px 0 0;padding:0;max-height:190px;overflow-y:auto;border-top:1px solid var(--line)}
+.dates li{display:flex;justify-content:space-between;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.dates li a{color:var(--ink)}
+.dates li b.same{color:var(--accent-ink)}
+
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card.deal{box-shadow:0 0 0 2px var(--accent)}
@@ -275,6 +283,7 @@ function card(f, kick) {
       <div class="save"><b>${esc(f.pct_below)}% under</b> the usual ${money(f.usual_price)}</div>
       <div class="meta">${esc(day(f.depart))} to ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
       ${bags(f.bags)}
+      ${moreDates(f)}
       <div class="meta">${ns ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}</div>
       ${g ? `<div class="go"><a href="${esc(g)}" target="_blank" rel="noopener">See it on Google Flights</a></div>` : ""}
     </div></article>`;
@@ -284,6 +293,19 @@ function bags(b) {
   if (!b || b.personal == null) return `<div class="bags"><span class="bag unk" title="We don't know this airline's bag rules. Check on Google Flights.">Bags: check before booking</span></div>`;
   const chip = (ok, name) => `<span class="bag ${ok ? "yes" : "no"}">${ok ? name[0].toUpperCase() + name.slice(1) + " included" : "No " + name}</span>`;
   return `<div class="bags" title="Usually, for this airline's cheapest fare. Confirm on Google Flights.">${chip(b.personal, "personal item")}${chip(b.carry_on, "carry-on")}${chip(b.checked, "checked bag")}</div>`;
+}
+
+function moreDates(f) {
+  const o = f.other_dates || [];
+  if (!o.length) return "";
+  const same = o.filter(d => d.price === f.price).length;
+  const label = same ? `Also ${money(f.price)} on ${same} other date${same === 1 ? "" : "s"}` : `${o.length} other date${o.length === 1 ? "" : "s"} still on sale`;
+  const rows = o.map(d => {
+    const u = safeUrl(d.google_flights_url, "www.google.com/");
+    const txt = `${esc(day(d.depart))} to ${esc(day(d.return))}`;
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${txt}</a>` : txt}<b${d.price === f.price ? ' class="same"' : ""}>${money(d.price)}</b></li>`;
+  }).join("");
+  return `<details class="dates"><summary>${esc(label)}${same && o.length > same ? ` (+${o.length - same} more)` : ""}</summary><ul>${rows}</ul></details>`;
 }
 
 function hideBrokenImages(root) {

@@ -185,6 +185,8 @@ def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, re
     connections, since those are the most sought after; then the cheapest per
     kilometre, since that is where real deals tend to hide. One per destination.
     """
+    if n <= 0:
+        return []
     cutoff = (today - timedelta(days=recheck_days)).isoformat()
 
     def stale(f):
@@ -225,7 +227,8 @@ def usual_price(f: dict, history: dict, insights: dict, today: date, rules: dict
     return None, None
 
 
-def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rules: dict) -> list[dict]:
+def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rules: dict,
+             dates: dict | None = None, origin: str = "YHZ", currency: str = "CAD") -> list[dict]:
     """Annotate each fare with its usual price, % under it, and a `deal` flag.
 
     A fare is a deal only when it is at least `deal_min_pct` under its usual
@@ -252,6 +255,61 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
         f["deal_reason"] = f"{f['pct_below']}% under the usual ${f['usual_price']:,}" if f["deal"] else ""
         f["price_per_km"] = round(f["price"] / f["distance_km"], 3) if f.get("distance_km") else None
         f["bags"] = bag_info(f.get("airline") or "", f.get("lon"))
+        f["other_dates"] = other_dates(f, (dates or {}).get(date_key(f)), min_pct, today, origin, currency) if f["deal"] else []
         out.append(f)
     out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] if f["pct_below"] is not None else -999), f["price"]))
     return out
+
+
+# --------------------------------------------------------------------------- #
+# Other dates (Google Flights calendar / date grid)
+# --------------------------------------------------------------------------- #
+def date_key(f: dict) -> str:
+    return f"{f['dest']}|{f.get('nights')}"
+
+
+def calendar_window(f: dict, today: date, days: int = 28) -> tuple[str, str]:
+    dep = date.fromisoformat(f["depart"])
+    start = max(dep - timedelta(days=days), today + timedelta(days=1))
+    return start.isoformat(), (dep + timedelta(days=days)).isoformat()
+
+
+def parse_calendar(data: dict) -> list[dict]:
+    out = []
+    for p in data.get("prices") or []:
+        if p.get("outbound_date") and p.get("return_date") and p.get("price"):
+            out.append({"depart": p["outbound_date"], "return": p["return_date"], "price": int(p["price"])})
+    return out
+
+
+def pick_date_checks(evaluated: list[dict], dates: dict, today: date, n: int, reuse_days: int = 3) -> list[dict]:
+    """New deals (or ones whose date grid is older than `reuse_days`), biggest discount first."""
+    if n <= 0:
+        return []
+    cutoff = (today - timedelta(days=reuse_days)).isoformat()
+    picked, seen = [], set()
+    for f in evaluated:  # already sorted: deals first, biggest discount first
+        if not f["deal"] or not f.get("nights") or not f.get("depart"):
+            continue
+        k = date_key(f)
+        if k in seen or (dates.get(k, {}).get("checked", "") >= cutoff):
+            continue
+        seen.add(k)
+        picked.append(f)
+        if len(picked) >= n:
+            break
+    return picked
+
+
+def other_dates(f: dict, cal: dict | None, min_pct: float, today: date, origin: str, currency: str,
+                limit: int = 30) -> list[dict]:
+    """Other departure dates (same trip length) that are still a deal."""
+    if not cal or not f.get("usual_price"):
+        return []
+    ceiling = f["usual_price"] * (1 - min_pct)
+    tomorrow = (today + timedelta(days=1)).isoformat()
+    rows = [p for p in cal.get("prices", [])
+            if p["price"] <= ceiling and p["depart"] >= tomorrow and p["depart"] != f["depart"]]
+    rows.sort(key=lambda p: (p["price"], p["depart"]))
+    return [{**p, "google_flights_url": google_flights_url(origin, f["dest"], p["depart"], p["return"], currency)}
+            for p in rows[:limit]]

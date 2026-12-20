@@ -7,7 +7,7 @@
   "currency": "CAD",
   "gl": "ca",
   "hl": "en",
-  "_comment_budget": "SerpApi free plan = 250 searches/month. 4 explore searches + 3 price checks per day is about 217/month.",
+  "_comment_budget": "SerpApi free plan = 250 searches/month. Per day: 4 explore searches + 1 price check + up to 2 date grids for new deals = 7 (about 217/month). Runs also pace themselves to the searches left.",
   "max_searches_per_run": 7,
   "monthly_search_cap": 240,
   "explore_searches": [
@@ -34,7 +34,8 @@
       "arrival_area_id": "/m/02j9z"
     }
   ],
-  "price_checks_per_run": 3,
+  "price_checks_per_run": 1,
+  "date_checks_per_run": 2,
   "deal_rules": {
     "deal_min_pct": 20,
     "history_min_days": 5,

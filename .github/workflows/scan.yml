@@ -9,6 +9,10 @@ on:
         description: "Only run this many Google price checks (no explore searches). Leave blank for a normal scan."
         required: false
         default: ""
+      dates_only:
+        description: "Only fetch date grids for this many current deals. Leave blank for a normal scan."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -34,8 +38,11 @@ jobs:
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
           CHECKS_ONLY: ${{ github.event.inputs.checks_only }}
+          DATES_ONLY: ${{ github.event.inputs.dates_only }}
         run: |
-          if [ -n "$CHECKS_ONLY" ]; then
+          if [ -n "$DATES_ONLY" ]; then
+            python -m yhzdeals.scan --dates-only "$DATES_ONLY"
+          elif [ -n "$CHECKS_ONLY" ]; then
             python -m yhzdeals.scan --checks-only "$CHECKS_ONLY"
           else
             python -m yhzdeals.scan

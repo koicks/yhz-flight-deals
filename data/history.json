@@ -11,7 +11,7 @@
    "city": "Toronto",
    "country": "Canada",
    "prices": {
-    "2026-12-20": 213
+    "2026-12-20": 183
    }
   },
   "YYZ|2 weeks": {
@@ -347,7 +347,7 @@
    "city": "Cancún",
    "country": "Mexico",
    "prices": {
-    "2026-12-20": 709
+    "2026-12-20": 678
    }
   },
   "PUJ|1 week": {
@@ -515,7 +515,7 @@
    "city": "Madrid",
    "country": "Spain",
    "prices": {
-    "2026-12-20": 827
+    "2026-12-20": 823
    }
   },
   "AMS|1 week": {
@@ -543,7 +543,7 @@
    "city": "Cozumel",
    "country": "Mexico",
    "prices": {
-    "2026-12-20": 878
+    "2026-12-20": 868
    }
   },
   "OPO|1 week": {
@@ -592,7 +592,7 @@
    "city": "Puerto Vallarta",
    "country": "Mexico",
    "prices": {
-    "2026-12-20": 1019
+    "2026-12-20": 1014
    }
   },
   "CPH|1 week": {
@@ -648,7 +648,7 @@
    "city": "Copenhagen",
    "country": "Denmark",
    "prices": {
-    "2026-12-20": 1074
+    "2026-12-20": 1045
    }
   },
   "MXP|1 week": {
@@ -802,7 +802,7 @@
    "city": "Venice",
    "country": "Italy",
    "prices": {
-    "2026-12-20": 1166
+    "2026-12-20": 1157
    }
   },
   "NAP|1 week": {
@@ -830,7 +830,7 @@
    "city": "València",
    "country": "Spain",
    "prices": {
-    "2026-12-20": 1179
+    "2026-12-20": 1166
    }
   },
   "SVQ|1 week": {
@@ -858,7 +858,7 @@
    "city": "Reykjavík",
    "country": "Iceland",
    "prices": {
-    "2026-12-20": 1190
+    "2026-12-20": 1175
    }
   },
   "MUC|1 week": {
@@ -879,7 +879,7 @@
    "city": "Berlin",
    "country": "Germany",
    "prices": {
-    "2026-12-20": 1201
+    "2026-12-20": 1198
    }
   },
   "IST|1 week": {
@@ -907,7 +907,7 @@
    "city": "Prague",
    "country": "Czechia",
    "prices": {
-    "2026-12-20": 1207
+    "2026-12-20": 1203
    }
   },
   "HAM|1 week": {
@@ -956,7 +956,7 @@
    "city": "Malta",
    "country": "Malta",
    "prices": {
-    "2026-12-20": 1277
+    "2026-12-20": 1250
    }
   },
   "MLA|weekend": {
@@ -998,7 +998,7 @@
    "city": "Dubrovnik",
    "country": "Croatia",
    "prices": {
-    "2026-12-20": 1422
+    "2026-12-20": 1416
    }
   },
   "EYW|1 week": {
@@ -1012,7 +1012,7 @@
    "city": "Montego Bay",
    "country": "Jamaica",
    "prices": {
-    "2026-12-20": 1470
+    "2026-12-20": 527
    }
   },
   "BOM|2 weeks": {
@@ -1061,7 +1061,7 @@
    "city": "Abu Dhabi",
    "country": "United Arab Emirates",
    "prices": {
-    "2026-12-20": 1589
+    "2026-12-20": 1585
    }
   },
   "LOS|1 week": {
@@ -1117,14 +1117,14 @@
    "city": "New Delhi",
    "country": "India",
    "prices": {
-    "2026-12-20": 1695
+    "2026-12-20": 1509
    }
   },
   "JTR|weekend": {
    "city": "Santorini",
    "country": "Greece",
    "prices": {
-    "2026-12-20": 1705
+    "2026-12-20": 1662
    }
   },
   "AUH|weekend": {
@@ -1187,7 +1187,7 @@
    "city": "Nuuk",
    "country": "Greenland",
    "prices": {
-    "2026-12-20": 2285
+    "2026-12-20": 2265
    }
   },
   "TOS|1 week": {
@@ -1208,7 +1208,7 @@
    "city": "Bordeaux",
    "country": "France",
    "prices": {
-    "2026-12-20": 2711
+    "2026-12-20": 1735
    }
   },
   "SVO|1 week": {
@@ -1230,6 +1230,34 @@
    "country": "Russia",
    "prices": {
     "2026-12-20": 9294
+   }
+  },
+  "YCB|weekend": {
+   "city": "Cambridge Bay",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 2288
+   }
+  },
+  "YHK|weekend": {
+   "city": "Gjoa Haven",
+   "country": "Canada",
+   "prices": {
+    "2026-12-20": 2953
+   }
+  },
+  "LED|1 week": {
+   "city": "Saint Petersburg",
+   "country": "Russia",
+   "prices": {
+    "2026-12-20": 4184
+   }
+  },
+  "GRX|1 week": {
+   "city": "Granada",
+   "country": "Spain",
+   "prices": {
+    "2026-12-20": 9051
    }
   }
  }

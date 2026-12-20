@@ -57,7 +57,6 @@ button,select,input{font:inherit;font-size:16px}
 .stat b{font-family:"Barlow Condensed",sans-serif;font-size:28px}
 
 /* rows */
-section.row{padding:30px 0 8px}
 .rowhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
 .rowhead h2{font-size:clamp(28px,4vw,38px)}
 .rowhead p{margin:2px 0 0;color:var(--muted);font-size:15px}
@@ -65,6 +64,24 @@ section.row{padding:30px 0 8px}
 .arrows button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-size:20px}
 .scroller{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;scrollbar-width:thin}
 .scroller>.card{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+
+
+/* continents */
+.cnav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.cnav .wrap{display:flex;gap:8px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.cnav a{flex:none;display:flex;flex-direction:column;justify-content:center;min-height:48px;padding:4px 14px;border-radius:10px;background:var(--panel);text-decoration:none;font-weight:700;font-size:15px;line-height:1.2}
+.cnav a span{font-weight:500;font-size:13px;color:var(--muted)}
+.cnav a:hover{box-shadow:inset 0 0 0 2px var(--sea)}
+html{scroll-padding-top:80px;scroll-behavior:smooth}
+.continent{padding:34px 0 6px;border-bottom:1px solid var(--line)}
+.continent:last-child{border-bottom:0}
+.chead h2{font-size:clamp(34px,5vw,48px)}
+.chead p{margin:4px 0 0;color:var(--muted)}
+.cfacts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:15px}
+.cfacts b{font-family:"Barlow Condensed",sans-serif;font-size:22px}
+.cfacts .hot{color:var(--accent-ink)}
+.row{padding:18px 0 2px}
+.rowhead h3{font-size:clamp(22px,3vw,28px)}
 
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -134,6 +151,7 @@ section.row{padding:30px 0 8px}
 
 <div class="stats"><div class="wrap" id="stats"></div></div>
 
+<nav class="cnav" aria-label="Continents"><div class="wrap" id="cnav"></div></nav>
 <main class="wrap" id="rows"></main>
 
 <section id="browse"><div class="wrap">
@@ -174,8 +192,6 @@ const stopsTxt = n => n === 0 ? "Nonstop" : n === 1 ? "1 stop" : n != null ? n +
 const hrs = m => m ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : "";
 const safeUrl = (u, host) => typeof u === "string" && u.startsWith("https://" + host) ? u : null;
 
-const SUN = new Set(["Mexico","Cuba","Dominican Republic","Jamaica","Bahamas","The Bahamas","Aruba","St. Lucia","Barbados","Turks and Caicos Islands","Costa Rica","Puerto Rico","Curaçao","Antigua and Barbuda","Cayman Islands","Belize","Panama","Colombia","Bermuda","Sint Maarten","Grenada","U.S. Virgin Islands","Saint Kitts and Nevis"]);
-const SUN_US = new Set(["FLL","MIA","MCO","TPA","PBI","RSW","SRQ","HNL","OGG","SJU","LAS","PHX","SAN","LAX"]);
 const EUROPE = new Set(["United Kingdom","Ireland","France","Spain","Portugal","Italy","Germany","Netherlands","Belgium","Switzerland","Austria","Denmark","Norway","Sweden","Finland","Iceland","Greece","Croatia","Czechia","Poland","Hungary","Malta","Türkiye","Turkey","Slovenia","Slovakia","Romania","Bulgaria","Estonia","Latvia","Lithuania","Luxembourg","Montenegro","Albania","Serbia","Bosnia and Herzegovina","North Macedonia","Cyprus","Monaco"]);
 
 let D, fares = [], shown = 24;
@@ -261,29 +277,69 @@ function stats() {
     .map(([n, l]) => `<div class="stat"><b>${esc(n)}</b>${esc(l)}</div>`).join("");
 }
 
-function rows() {
-  const inIt = (f, label) => (f.found_in || [f.found_by]).includes(label);
-  const isSun = f => SUN.has(f.country) || SUN_US.has(f.dest) || inIt(f, "Beaches, 1 week");
-  const defs = [
-    ["Deals worth jumping on", "Well under the usual price for the route.", fares.filter(f => f.deal), dealFirst],
-    ["Sun escapes", "Beaches and warm weather, cheapest first.", fares.filter(isSun), (a, b) => a.price - b.price],
-    ["Europe", "Cheapest way across the Atlantic.", fares.filter(f => EUROPE.has(f.country)), (a, b) => a.price - b.price],
-    ["Weekend getaways", "Short trips, leave Friday or Saturday.", fares.filter(f => f.trip === "weekend"), (a, b) => a.price - b.price],
-  ];
-  const months = {};
-  for (const f of fares) { const k = monthKey(f.depart); if (k && (!months[k] || f.price < months[k].price)) months[k] = f; }
-  const byMonth = Object.keys(months).sort().map(k => months[k]);
+const CONTINENTS = [
+  ["north-america", "North America", "Canada and the US, from quick hops to the West Coast."],
+  ["caribbean-latin-america", "Caribbean & Latin America", "Beaches, all-inclusives and points south."],
+  ["europe", "Europe", "Across the Atlantic, often cheaper than flying west."],
+  ["asia-middle-east", "Asia & Middle East", "Long-haul trips east."],
+  ["africa", "Africa", "Long-haul trips to Africa."],
+  ["oceania", "Oceania", "Australia, New Zealand and the Pacific."],
+];
+const C_BY_COUNTRY = {
+  "north-america": ["United States","Canada","Greenland","Saint Pierre and Miquelon","Bermuda"],
+  "caribbean-latin-america": ["Mexico","Cuba","Dominican Republic","Jamaica","Bahamas","The Bahamas","Aruba","St. Lucia","Saint Lucia","Barbados","Turks and Caicos Islands","Costa Rica","Puerto Rico","Curaçao","Antigua and Barbuda","Cayman Islands","Belize","Panama","Colombia","Sint Maarten","Grenada","U.S. Virgin Islands","British Virgin Islands","Saint Kitts and Nevis","St. Kitts and Nevis","Guatemala","Honduras","El Salvador","Nicaragua","Brazil","Argentina","Chile","Peru","Ecuador","Uruguay","Paraguay","Bolivia","Venezuela","Trinidad and Tobago","Guadeloupe","Martinique","Haiti","Bonaire","Saint Martin","St. Vincent and the Grenadines","Dominica","Anguilla"],
+  "europe": [...EUROPE, "Russia", "Ukraine", "Moldova", "Belarus", "Georgia", "Armenia", "Azerbaijan", "Faroe Islands", "Gibraltar", "Andorra", "San Marino", "Liechtenstein", "Kosovo"],
+  "africa": ["Nigeria","Ghana","Morocco","Egypt","Kenya","South Africa","Ethiopia","Senegal","Tanzania","Tunisia","Algeria","Côte d'Ivoire","Cape Verde","Cabo Verde","Rwanda","Uganda","Cameroon","Mauritius","Seychelles","Namibia","Zimbabwe","Zambia","Madagascar","Liberia","Sierra Leone","Gambia","Togo","Benin","Angola"],
+  "oceania": ["Australia","New Zealand","Fiji","French Polynesia","Samoa","Tonga","Vanuatu","New Caledonia","Cook Islands","Guam"],
+};
+const C_LOOKUP = {};
+for (const [k, list] of Object.entries(C_BY_COUNTRY)) for (const c of list) C_LOOKUP[c] = k;
+function continentOf(f) {
+  if (C_LOOKUP[f.country]) return C_LOOKUP[f.country];
+  const {lat, lon} = f;
+  if (lat == null || lon == null) return "asia-middle-east";
+  if (lon < -30) return lat > 24 ? "north-america" : "caribbean-latin-america";
+  if (lon > 110 && lat < 0) return "oceania";
+  if (lon < 60 && lat > 35) return "europe";
+  if (lon < 52 && lat < 33 && !(lon > 34 && lat > 12)) return "africa";
+  return "asia-middle-east";
+}
 
-  let html = "";
-  defs.forEach(([title, sub, list, sort], i) => {
-    const items = bestPerDest(list).sort(sort).slice(0, 14);
-    if (!items.length) return;
-    html += rowHtml("r" + i, title, sub, items.map(card).join(""));
-  });
-  if (byMonth.length) {
-    html += rowHtml("rm", "Cheapest by month", "The lowest fare we found leaving in each month.",
-      byMonth.map(f => card(f).replace('<div class="city">', `<div class="kick">${esc(monthName(monthKey(f.depart)))}</div><div class="city">`)).join(""));
+function rows() {
+  const byPrice = (a, b) => a.price - b.price;
+  const subs = list => {
+    const months = {};
+    for (const f of list) { const k = monthKey(f.depart); if (k && (!months[k] || f.price < months[k].price)) months[k] = f; }
+    return [
+      ["Deals", "Well under the usual price for the route.", bestPerDest(list.filter(f => f.deal)).sort(dealFirst), false],
+      ["Cheapest by month", "The lowest fare leaving in each month.", Object.keys(months).sort().map(k => months[k]), true],
+      ["Weekend getaways", "2 to 4 nights, leaving Thursday to Saturday.", bestPerDest(list.filter(f => f.trip === "weekend")).sort(byPrice), false],
+      ["Week-long trips", "One or two weeks away.", bestPerDest(list.filter(f => f.trip !== "weekend")).sort(byPrice), false],
+      ["Nonstop from Halifax", "No connections, cheapest first.", bestPerDest(list.filter(f => f.stops === 0)).sort(byPrice), false],
+    ];
+  };
+  let nav = "", html = "";
+  for (const [id, name, blurb] of CONTINENTS) {
+    const list = fares.filter(f => continentOf(f) === id);
+    if (!list.length) continue;
+    const dests = new Set(list.map(f => f.dest)).size, cheapest = Math.min(...list.map(f => f.price));
+    const nDeals = new Set(list.filter(f => f.deal).map(f => f.dest)).size;
+    nav += `<a href="#${id}">${esc(name)}<span>from ${money(cheapest)}</span></a>`;
+    let inner = "";
+    subs(list).forEach(([title, sub, items, monthly], i) => {
+      if (!items.length) return;
+      const cards = items.slice(0, 14).map(f => monthly
+        ? card(f).replace('<div class="city">', `<div class="kick">${esc(monthName(monthKey(f.depart)))}</div><div class="city">`)
+        : card(f)).join("");
+      inner += rowHtml(`${id}-${i}`, title, sub, cards);
+    });
+    html += `<section class="continent" id="${id}">
+      <div class="chead"><h2>${esc(name)}</h2>
+        <p>${esc(blurb)}</p>
+        <div class="cfacts"><span><b>${dests}</b> destinations</span><span>from <b>${money(cheapest)}</b></span>${nDeals ? `<span class="hot"><b>${nDeals}</b> ${nDeals === 1 ? "deal" : "deals"}</span>` : ""}</div>
+      </div>${inner}</section>`;
   }
+  $("cnav").innerHTML = nav;
   $("rows").innerHTML = html;
   hideBrokenImages($("rows"));
   $("rows").querySelectorAll(".arrows button").forEach(b => b.addEventListener("click", () => {
@@ -295,9 +351,9 @@ function rows() {
   }));
 }
 function rowHtml(id, title, sub, cards) {
-  return `<section class="row"><div class="rowhead"><div><h2>${esc(title)}</h2><p>${esc(sub)}</p></div>
+  return `<div class="row"><div class="rowhead"><div><h3>${esc(title)}</h3><p>${esc(sub)}</p></div>
     <div class="arrows"><button aria-label="Previous" data-for="${id}" data-dir="prev">‹</button><button aria-label="Next" data-for="${id}" data-dir="next">›</button></div></div>
-    <div class="scroller" id="${id}" tabindex="0">${cards}</div></section>`;
+    <div class="scroller" id="${id}" tabindex="0">${cards}</div></div>`;
 }
 
 function browse() {

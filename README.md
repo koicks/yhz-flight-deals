@@ -20,6 +20,8 @@ To fetch date grids for today's deals right away, run the workflow with "dates_o
 
 **Phone push (easiest):** add a repository secret `NTFY_TOPIC` with a long random name, install the free [ntfy](https://ntfy.sh) app, and subscribe to that same name. Each 50%+ deal arrives as a notification that opens Google Flights. Keep the name private: anyone who knows it can read the alerts.
 
+**Health alerts:** the same `NTFY_TOPIC` channel gets a warning if the daily scan fails, if the site data is more than 2 days old, or if the last scan logged errors (checked daily by the separate Health check workflow, which uses no searches).
+
 **Email:**
 
 When a deal is **50% or more** off (`alerts.min_pct` in `config.json`), the daily scan sends it. A route is only emailed again if it gets 5%+ cheaper, or after 30 days. Set these repository secrets (Settings → Secrets and variables → Actions); the repo is public, so addresses and passwords must never go in the code:

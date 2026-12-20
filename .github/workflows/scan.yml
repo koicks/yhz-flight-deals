@@ -65,3 +65,10 @@ jobs:
             git commit -m "Daily scan $(date -u +%F)"
             git push
           fi
+
+      - name: Phone alert if the scan failed
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python3 -m yhzdeals.health --scan-failed

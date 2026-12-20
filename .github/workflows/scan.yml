@@ -37,6 +37,11 @@ jobs:
       - name: Scan fares from YHZ
         env:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+          ALERT_TO: ${{ secrets.ALERT_TO }}
+          SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
           CHECKS_ONLY: ${{ github.event.inputs.checks_only }}
           DATES_ONLY: ${{ github.event.inputs.dates_only }}
         run: |

@@ -53,6 +53,7 @@ tbody tr:hover{background:var(--panel)}
 td a{color:var(--ink);font-weight:600}
 .pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--panel)}
 .pill.y{color:var(--green)}
+.pill.new{background:var(--accent);color:#fff}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .fine{color:var(--muted);font-size:13px;margin:14px 0 40px}
 </style>
@@ -110,6 +111,7 @@ const COLS = [
   ["carry", "Carry-on", false, r => carry(r.bags)],
   ["country", "Country", false, r => r.country],
   ["continent", "Continent", false, r => r.continent],
+  ["listed", "Listed", true, r => r.listed ?? 999],
   ["source", "Found by", false, r => r.source],
   ["link", "", false, r => 0],
 ];
@@ -126,7 +128,7 @@ function buildRows(fares) {
       city: f.city, country: f.country, dest: f.dest, continent: contName(continentOf(f)),
       depart: d.depart, ret: d.return, nights: f.nights, price: d.price, usual: f.usual_price,
       pct: Math.round((f.usual_price - d.price) / f.usual_price * 100),
-      stops: f.stops, airline: f.airline, bags: f.bags, source: src,
+      stops: f.stops, airline: f.airline, bags: f.bags, source: src, listed: f.days_listed,
       approx: src !== "Daily scan" || !!f.details_from_other_dates, url: safeUrl(d.google_flights_url),
     });
   };
@@ -180,6 +182,7 @@ function render() {
     <td><span class="pill ${carry(r.bags) === "Included" ? "y" : ""}">${esc(carry(r.bags))}</span></td>
     <td>${esc(r.country)}</td>
     <td>${esc(r.continent)}</td>
+    <td>${r.listed == null ? "" : r.listed === 0 ? '<span class="pill new">New today</span>' : esc(r.listed + (r.listed === 1 ? " day" : " days"))}</td>
     <td class="dim">${esc(r.source)}</td>
     <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Google Flights</a>` : ""}</td>
   </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">No deals match these filters.</td></tr>`;
@@ -189,9 +192,9 @@ function render() {
 
 function csv() {
   const list = sorted(filtered());
-  const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Airline","Carry-on","Found by","Google Flights"];
+  const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Airline","Carry-on","Days listed","Found by","Google Flights"];
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), r.airline, carry(r.bags), r.source, r.url || ""].map(q).join(",")));
+  const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), r.airline, carry(r.bags), r.listed ?? "", r.source, r.url || ""].map(q).join(",")));
   const blob = new Blob([lines.join("\n")], {type: "text/csv"});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -201,7 +204,7 @@ function csv() {
 
 function start(data) {
   rows = buildRows((data && data.fares) || []);
-  if (data && data.updated) $("sub").textContent = `One row per destination and date pair. Updated ${new Date(data.updated).toLocaleDateString("en-CA", {weekday: "short", month: "short", day: "numeric"})}. Click a column header to sort.`;
+  if (data && data.updated) $("sub").textContent = `One row per destination and date pair. Updated ${new Date(data.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})}. Click a column header to sort.`;
   for (const name of [...new Set(rows.map(r => r.continent))].sort())
     $("region").insertAdjacentHTML("beforeend", `<option>${esc(name)}</option>`);
   for (const k of [...new Set(rows.map(r => monthKey(r.depart)))].sort())

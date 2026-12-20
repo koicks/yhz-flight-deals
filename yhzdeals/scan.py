@@ -13,6 +13,7 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from . import alerts as A
 from . import deals as D
 from . import serpapi
 
@@ -216,6 +217,23 @@ def main(argv=None) -> int:
         fares = load_json(DATA / "latest.json", [])
 
     evaluated = D.evaluate(fares, history, insights, today, cfg["deal_rules"], dates, cfg["origin"], cfg["currency"])
+    seen = D.track_deal_age(evaluated, load_json(DATA / "deal_seen.json", {}), today)
+    D.add_trends(evaluated, history, today)
+    if not args.rebuild:
+        save_json(DATA / "deal_seen.json", seen)
+        sent = load_json(DATA / "alerts.json", {})
+        alert_cfg = cfg.get("alerts") or {}
+        to_send = A.pick_alerts(evaluated, sent, today, alert_cfg.get("min_pct", 40))
+        if to_send:
+            print(f"{len(to_send)} new deal(s) at {alert_cfg.get('min_pct', 40)}%+ off: "
+                  + ", ".join(f"{f['city']} ${f['price']}" for f in to_send))
+            try:
+                if A.send(A.build_email(to_send, cfg.get("site_url", ""), cfg["origin"])):
+                    save_json(DATA / "alerts.json", A.mark_sent(sent, to_send, today))
+            except Exception as e:  # never fail the scan because of email
+                errors.append(f"email alert: {type(e).__name__}")
+                print("ERROR sending alert:", type(e).__name__, file=sys.stderr)  # no details: may contain addresses, logs are public
+
     page = {
         "origin": cfg["origin"],
         "currency": cfg["currency"],

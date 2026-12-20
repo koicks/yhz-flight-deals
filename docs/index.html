@@ -126,6 +126,16 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .dates li a{color:var(--ink)}
 .dates li b.same{color:var(--accent-ink)}
 
+
+.age{font-family:Barlow,sans-serif;font-size:12px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--line);color:var(--muted);vertical-align:2px;white-space:nowrap}
+.age.new{background:var(--accent);color:#fff}
+.trend{margin:4px 0 2px}
+.trend svg{width:100%;height:40px;display:block}
+.trend .l{fill:none;stroke:light-dark(#0b3954,#9fd3ef);stroke-width:1.6;vector-effect:non-scaling-stroke}
+.trend .u{stroke:var(--muted);stroke-dasharray:4 3;stroke-width:1;vector-effect:non-scaling-stroke}
+.trend .d{fill:var(--accent)}
+.trend span{font-size:12px;color:var(--muted)}
+
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
 .card.deal{box-shadow:0 0 0 2px var(--accent)}
@@ -256,13 +266,14 @@ function card(f, kick) {
       <span class="tag">${esc(f.pct_below)}% off</span>${ns ? `<span class="nsb">Nonstop</span>` : ""}</div>
     <div class="cb">
       ${kick ? `<div class="kick">${esc(kick)}</div>` : ""}
-      <div class="city">${esc(f.city)}</div>
+      <div class="city">${esc(f.city)}${age(f)}</div>
       <div class="country">${esc(f.country)}</div>
       <div class="price">${money(f.price)}<small>round trip</small></div>
       <div class="save"><b>${esc(f.pct_below)}% under</b> the usual ${money(f.usual_price)}</div>
       <div class="meta">${esc(day(f.depart))} to ${esc(day(f.return))} · ${esc(f.nights ?? "?")} nights</div>
       ${bags(f.bags)}
       ${moreDates(f)}
+      ${trend(f)}
       ${f.details_from_other_dates ? `<div class="meta small">Airline and stops are from other dates, so check them on Google.</div>` : ""}
       <div class="meta">${ns ? `<b class="nst">Nonstop</b>` : esc(stopsTxt(f.stops))}${esc([f.airline, hrs(f.duration_min)].filter(Boolean).map(x => " · " + x).join(""))}</div>
       ${g ? `<div class="go"><a href="${esc(g)}" target="_blank" rel="noopener">See it on Google Flights</a></div>` : ""}
@@ -273,6 +284,26 @@ function bags(b) {
   if (!b || b.personal == null) return `<div class="bags"><span class="bag unk" title="We don't know this airline's bag rules. Check on Google Flights.">Bags: check before booking</span></div>`;
   const chip = (ok, name) => `<span class="bag ${ok ? "yes" : "no"}">${ok ? name[0].toUpperCase() + name.slice(1) + " included" : "No " + name}</span>`;
   return `<div class="bags" title="Usually, for this airline's cheapest fare. Confirm on Google Flights.">${chip(b.personal, "personal item")}${chip(b.carry_on, "carry-on")}${chip(b.checked, "checked bag")}</div>`;
+}
+
+function age(f) {
+  if (f.days_listed == null) return "";
+  return f.days_listed === 0 ? ` <span class="age new">New today</span>`
+       : ` <span class="age">Listed ${esc(f.days_listed)} day${f.days_listed === 1 ? "" : "s"}</span>`;
+}
+
+function trend(f) {
+  const t = (f.trend || []).filter(p => p && p[1] > 0);
+  if (t.length < 5) return "";
+  const W = 240, H = 40, ps = t.map(p => p[1]).concat(f.price);
+  const lo = Math.min(...ps), hi = Math.max(...ps), span = Math.max(hi - lo, 1);
+  const x = i => 4 + i * (W - 8) / t.length, y = v => 4 + (hi - v) * (H - 8) / span;
+  const pts = t.map((p, i) => `${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`).join(" ");
+  const ux = f.usual_price ? y(f.usual_price) : null;
+  return `<div class="trend"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Lowest price on this route over the last ${t.length} days">
+    ${ux != null && ux >= 0 && ux <= H ? `<line x1="0" x2="${W}" y1="${ux.toFixed(1)}" y2="${ux.toFixed(1)}" class="u"/>` : ""}
+    <polyline points="${pts}" class="l"/><circle cx="${x(t.length).toFixed(1)}" cy="${y(f.price).toFixed(1)}" r="3.5" class="d"/></svg>
+    <span>Price over the last ${t.length} days${f.usual_price ? ", dashed line is usual" : ""}</span></div>`;
 }
 
 function moreDates(f) {
@@ -392,7 +423,7 @@ function renderAll() { hero(); stats(); rows(); drawMap(); }
 
 function start(data) {
   D = data || {}; fares = (D.fares || []).filter(f => f && f.price);
-  if (D.updated) $("updated").textContent = "Updated " + new Date(D.updated).toLocaleDateString("en-CA", {weekday: "short", month: "short", day: "numeric"});
+  if (D.updated) $("updated").textContent = "Updated " + new Date(D.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"});
   const deals = fares.filter(f => f.deal);
   $("region").innerHTML = `<option value="">All destinations (${new Set(deals.map(f => f.dest)).size} ${new Set(deals.map(f => f.dest)).size === 1 ? "deal" : "deals"})</option>` +
     CONTINENTS.filter(([id]) => fares.some(f => continentOf(f) === id)).map(([id, name]) => {

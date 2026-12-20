@@ -4,7 +4,7 @@ Cheap flights out of Halifax Stanfield (YHZ), found daily from Google Flights da
 
 ## How it works
 
-1. **Scan (daily, GitHub Actions).** Four searches of SerpApi's [Google Travel Explore API](https://serpapi.com/google-travel-explore-api) ask "where can I fly from YHZ, and what's the cheapest fare?" for the next 6 months: anywhere for a weekend, anywhere for a week, beach trips, and Europe. Each returns dozens of destinations with their cheapest dates.
+1. **Scan (daily, GitHub Actions).** Four searches of SerpApi's [Google Travel Explore API](https://serpapi.com/google-travel-explore-api) ask "where can I fly from YHZ, and what's the cheapest fare?" for the next 6 months: anywhere for a week, the Caribbean, beach trips, and Europe. Each returns dozens of destinations with their cheapest dates.
 2. **Price checks (1 a day).** [Google Flights](https://serpapi.com/google-flights-api) searches on routes we haven't checked in 2 weeks, nonstops first. Google returns its typical price range and ~2 months of daily price history for that trip.
 3. **History.** The cheapest price per destination and trip length is saved every day in `data/history.json` (kept 180 days).
 4. **Usual price.** The median of our own history once a route has 5+ days of it; before that, the median of Google's price history; failing that, the middle of Google's typical range.
@@ -15,6 +15,17 @@ Cheap flights out of Halifax Stanfield (YHZ), found daily from Google Flights da
 Budget: 7 searches a day (4 explore + 1 price check + up to 2 date grids), roughly 217 a month, inside SerpApi's free 250. Before each run the scanner asks SerpApi (free call) how many searches are left and when the plan renews, and spreads what's left evenly over the remaining days, so it slows down instead of running out. If nothing is left, it skips searching and just rebuilds the page from saved data. A local cap (`monthly_search_cap` in `config.json`) is a backup if the account check fails.
 
 To fetch date grids for today's deals right away, run the workflow with "dates_only" set to a number. To learn usual prices faster, run **Actions → Daily deal scan → Run workflow** with "checks_only" set to a number (e.g. 30). That spends that many searches on price checks only. SerpApi's free plan allows 50 searches an hour.
+
+## Email alerts
+
+When a deal is **40% or more** off (`alerts.min_pct` in `config.json`), the daily scan emails it. A route is only emailed again if it gets 5%+ cheaper, or after 30 days. Set these repository secrets (Settings → Secrets and variables → Actions); the repo is public, so addresses and passwords must never go in the code:
+
+- `ALERT_TO`: recipients, comma-separated
+- `SMTP_USERNAME`: the Gmail address that sends the alerts
+- `SMTP_PASSWORD`: a Gmail [app password](https://myaccount.google.com/apppasswords) for that account (needs 2-Step Verification)
+- Optional `SMTP_HOST` / `SMTP_PORT` for a non-Gmail provider (defaults `smtp.gmail.com` / `465`)
+
+Without them, alerts are skipped and nothing else changes.
 
 ## Setup
 

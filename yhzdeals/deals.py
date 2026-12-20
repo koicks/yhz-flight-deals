@@ -334,3 +334,29 @@ def promote_cheapest_dates(f: dict) -> dict:
     if g.get("distance_km"):
         g["price_per_km"] = round(g["price"] / g["distance_km"], 3)
     return g
+
+
+# --------------------------------------------------------------------------- #
+# Deal age and price trend (for the website)
+# --------------------------------------------------------------------------- #
+def track_deal_age(evaluated: list[dict], seen: dict, today: date) -> dict:
+    """Record when each route first became a deal; forget routes that stop being one.
+    Adds `first_seen` and `days_listed` (0 = new today) to each deal. Returns the new map."""
+    now = {f["key"] for f in evaluated if f["deal"]}
+    seen = {k: v for k, v in seen.items() if k in now}
+    for f in evaluated:
+        if f["deal"]:
+            first = seen.setdefault(f["key"], today.isoformat())
+            f["first_seen"] = first
+            f["days_listed"] = (today - date.fromisoformat(first)).days
+    return seen
+
+
+def add_trends(evaluated: list[dict], history: dict, today: date, days: int = 60) -> None:
+    """Attach the route's daily cheapest price (last `days` days) to each deal, as [[date, price], ...]."""
+    start = (today - timedelta(days=days)).isoformat()
+    routes = history.get("routes", {})
+    for f in evaluated:
+        if f["deal"]:
+            prices = routes.get(f["key"], {}).get("prices", {})
+            f["trend"] = [[d, p] for d, p in sorted(prices.items()) if d >= start]

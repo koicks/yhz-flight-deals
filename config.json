@@ -17,9 +17,10 @@
       "month": 0
     },
     {
-      "label": "Anywhere, weekend",
-      "travel_duration": 1,
-      "month": 0
+      "label": "Caribbean, 1 week",
+      "travel_duration": 2,
+      "month": 0,
+      "arrival_area_id": "/m/0261m"
     },
     {
       "label": "Beaches, 1 week",
@@ -41,5 +42,10 @@
     "history_min_days": 5,
     "history_window_days": 60
   },
-  "keep_history_days": 180
+  "keep_history_days": 180,
+  "site_url": "https://koicks.github.io/yhz-flight-deals/",
+  "alerts": {
+    "min_pct": 40,
+    "_comment": "Recipients and mail login live in GitHub secrets ALERT_TO, SMTP_USERNAME, SMTP_PASSWORD (optional SMTP_HOST, SMTP_PORT). Never put them in this file: the repo is public."
+  }
 }

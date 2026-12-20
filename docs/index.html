@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YHZ flight deals</title>
-<meta name="claude:search" content="A flight deals page for trips out of Halifax Stanfield airport, updated daily from Google Flights prices. It leads with today's best deal over a route map, then continent sections with nonstop deals, cheapest by month and weekend getaways, each showing how far under the usual price it is. Similar to cheap flight alert sites.">
+<meta name="claude:search" content="A flight deals page for trips out of Halifax Stanfield airport, updated daily from Google Flights prices. It leads with today's best deal over a route map, with a dropdown to pick a continent, then rows of top deals, nonstop deals, cheapest by month and one-week getaways, each showing how far under the usual price it is. Similar to cheap flight alert sites.">
 <meta name="description" content="Cheap flights out of Halifax (YHZ), checked every morning against Google Flights.">
 <meta name="theme-color" content="#0b3954">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +96,15 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 .nstog{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border-radius:10px;background:#1fa463;color:#fff;font-weight:700;cursor:pointer}
 .nstog input{width:20px;height:20px;accent-color:#0b3954;margin:0}
 .notice{margin:16px 0 0;padding:12px 16px;border-radius:10px;background:var(--panel);border-left:4px solid var(--sun);font-size:15px}
-.nodeals{color:var(--muted);margin:14px 0 22px}
+.nodeals{color:var(--muted);margin:4px 0 0}
+.nodeals.big{font-size:18px;margin:40px 0}
+
+
+.cnav .wrap{gap:12px;flex-wrap:nowrap}
+.regionsel{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:22px;flex:none}
+#region{min-height:48px;padding:0 40px 0 14px;border-radius:10px;border:2px solid var(--sea);background:var(--panel);color:var(--ink);font-weight:700;font-size:17px;max-width:100%;cursor:pointer}
+#rows .row{padding:30px 0 4px}
+#rows .rowhead h3{font-size:clamp(28px,4vw,38px)}
 
 /* card */
 .card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
@@ -153,6 +161,10 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
   <div class="logo"><b>YHZ</b> Flight Deals</div>
   <small id="updated">Cheap flights from Halifax</small>
 </div></header>
+<nav class="cnav" aria-label="Choose a destination"><div class="wrap">
+  <label class="regionsel" for="region">Deals to</label>
+  <select id="region"><option value="">All destinations</option></select>
+</div></nav>
 
 <section class="hero"><div class="wrap">
   <div id="heroText">
@@ -167,22 +179,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 <div class="stats"><div class="wrap" id="stats"></div></div>
 <div class="wrap" id="notice"></div>
 
-<nav class="cnav" aria-label="Continents"><div class="wrap"><label class="nstog"><input type="checkbox" id="nonstopOnly"><span>Nonstop only</span></label><div class="clinks" id="cnav"></div></div></nav>
 <main class="wrap" id="rows"></main>
-
-<section id="browse"><div class="wrap">
-  <div class="rowhead"><div><h2>Search all deals</h2><p>Round trips from Halifax for one adult, in Canadian dollars. Only fares well under their usual price are listed.</p></div></div>
-  <div class="filters">
-    <label>Where to<input type="search" id="q" placeholder="City or country"></label>
-    <label>Leaving in<select id="month"><option value="">Any month</option></select></label>
-    <label>Trip length<select id="trip"><option value="">Any length</option></select></label>
-    <label>Max price<select id="max"><option value="">Any price</option><option>300</option><option>500</option><option>750</option><option>1000</option><option>1500</option></select></label>
-    <label>Sort by<select id="sort"><option value="deal">Biggest discount</option><option value="price">Lowest price</option><option value="date">Soonest</option></select></label>
-  </div>
-  <div class="count" id="count"></div>
-  <div class="grid" id="grid"></div>
-  <div class="more" id="moreBox" hidden><button id="more">Show more deals</button></div>
-</div></section>
 
 <section class="how"><div class="wrap">
   <h2>How this works</h2>
@@ -207,6 +204,8 @@ const hrs = m => m ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0")
 const safeUrl = (u, host) => typeof u === "string" && u.startsWith("https://" + host) ? u : null;
 
 const EUROPE = new Set(["United Kingdom","Ireland","France","Spain","Portugal","Italy","Germany","Netherlands","Belgium","Switzerland","Austria","Denmark","Norway","Sweden","Finland","Iceland","Greece","Croatia","Czechia","Poland","Hungary","Malta","Türkiye","Turkey","Slovenia","Slovakia","Romania","Bulgaria","Estonia","Latvia","Lithuania","Luxembourg","Montenegro","Albania","Serbia","Bosnia and Herzegovina","North Macedonia","Cyprus","Monaco"]);
+
+
 
 const CONTINENTS = [
   ["north-america", "North America", "Canada and the US, from quick hops to the West Coast."],
@@ -238,9 +237,10 @@ function continentOf(f) {
 
 
 let D, fares = [], shown = 24;
-const nonstopOnly = () => $("nonstopOnly").checked;
-// Only real deals are ever listed. The nonstop switch narrows them further.
-const view = () => fares.filter(f => f.deal && (!nonstopOnly() || f.stops === 0));
+const region = () => $("region").value;
+// Only real deals are ever listed, narrowed to the chosen continent.
+const view = () => fares.filter(f => f.deal && (!region() || continentOf(f) === region()));
+const regionName = () => (CONTINENTS.find(c => c[0] === region()) || [, "anywhere"])[1];
 
 function bestPerDest(list) {
   const m = new Map();
@@ -279,7 +279,7 @@ function hideBrokenImages(root) {
 function hero() {
   const pick = [...view()].sort(bigDiscount)[0];
   if (!pick) {
-    $("heroText").innerHTML = `<div class="kicker">Today from Halifax</div><h1>No standout deals${nonstopOnly() ? " on nonstops" : ""} today</h1>
+    $("heroText").innerHTML = `<div class="kicker">Today from Halifax</div><h1>No standout deals to ${esc(regionName())} today</h1>
       <p class="where">We only list fares that are well under their usual price. We check again tomorrow morning.</p>`;
     return;
   }
@@ -326,7 +326,7 @@ function drawMap() {
 
 function stats() {
   const v = view(), nDeals = new Set(v.map(f => f.dest)).size;
-  const nNon = new Set(fares.filter(f => f.deal && f.stops === 0).map(f => f.dest)).size;
+  const nNon = new Set(v.filter(f => f.stops === 0).map(f => f.dest)).size;
   const watched = new Set(fares.map(f => f.dest)).size;
   const known = new Set(fares.filter(f => f.usual_price).map(f => f.dest)).size;
   $("stats").innerHTML = [[nDeals, nDeals === 1 ? "deal today" : "deals today"], [nNon, nNon === 1 ? "nonstop deal" : "nonstop deals"],
@@ -338,39 +338,22 @@ function stats() {
 
 function rows() {
   const v = view();
-  const subs = list => {
-    const months = {};
-    for (const f of list) { const k = monthKey(f.depart); if (k && (!months[k] || f.price < months[k].price)) months[k] = f; }
-    return [
-      ["Nonstop deals", "Straight there from Halifax, no connections.", nonstopOnly() ? [] : bestPerDest(list.filter(f => f.stops === 0)).sort(bigDiscount), null],
-      ["Biggest discounts", "Furthest under their usual price.", bestPerDest(list).sort(bigDiscount), null],
-      ["Cheapest by month", "The lowest-priced deal leaving in each month.", Object.keys(months).sort().map(k => months[k]), f => monthName(monthKey(f.depart))],
-      ["Weekend getaways", "2 to 4 nights, leaving Thursday to Saturday.", bestPerDest(list.filter(f => f.trip === "weekend")).sort(bigDiscount), null],
-      ["Week-long trips", "One or two weeks away.", bestPerDest(list.filter(f => f.trip !== "weekend")).sort(bigDiscount), null],
-    ];
-  };
-  let nav = "", html = "";
-  for (const [id, name, blurb] of CONTINENTS) {
-    const watched = fares.filter(f => continentOf(f) === id);
-    if (!watched.length) continue;
-    const list = v.filter(f => continentOf(f) === id);
-    const nDeals = new Set(list.map(f => f.dest)).size, nDest = new Set(watched.map(f => f.dest)).size;
-    const best = list.length ? Math.max(...list.map(f => f.pct_below)) : 0;
-    nav += `<a href="#${id}" class="${nDeals ? "" : "none"}">${esc(name)}<span>${nDeals ? `${nDeals} ${nDeals === 1 ? "deal" : "deals"}` : "No deals yet"}</span></a>`;
-    let inner = "";
-    if (!list.length) {
-      inner = `<p class="nodeals">No ${nonstopOnly() ? "nonstop " : ""}deals here today. We're watching ${nDest} destinations and will list them as soon as one drops well under its usual price.</p>`;
-    } else subs(list).forEach(([title, sub, items, kick], i) => {
-      if (!items.length) return;
-      inner += rowHtml(`${id}-${i}`, title, sub, items.slice(0, 14).map(f => card(f, kick && kick(f))).join(""));
-    });
-    html += `<section class="continent" id="${id}">
-      <div class="chead"><h2>${esc(name)}</h2><p>${esc(blurb)}</p>
-        <div class="cfacts"><span class="hot"><b>${nDeals}</b> ${nDeals === 1 ? "deal" : "deals"}</span>${best ? `<span>up to <b>${best}%</b> off</span>` : ""}<span><b>${nDest}</b> destinations watched</span></div>
-      </div>${inner}</section>`;
+  const months = {};
+  for (const f of v) { const k = monthKey(f.depart); if (k && (!months[k] || f.price < months[k].price)) months[k] = f; }
+  const where = region() ? ` to ${regionName()}` : "";
+  const groups = [
+    ["Deals", "The best of the best: furthest under their usual price.", bestPerDest(v).sort(bigDiscount).slice(0, 12), null],
+    ["Nonstop", "Straight there from Halifax, no connections.", bestPerDest(v.filter(f => f.stops === 0)).sort(bigDiscount), null],
+    ["Cheapest by month", "The lowest-priced deal leaving in each month.", Object.keys(months).sort().map(k => months[k]), f => monthName(monthKey(f.depart))],
+    ["One-week getaways", "Exactly 7 nights away.", bestPerDest(v.filter(f => f.nights === 7)).sort(bigDiscount), null],
+  ];
+  if (!v.length) {
+    $("rows").innerHTML = `<p class="nodeals big">No deals${esc(where)} today. We only list fares that are well under their usual price, and check again every morning.</p>`;
+    return;
   }
-  $("cnav").innerHTML = nav;
-  $("rows").innerHTML = html;
+  $("rows").innerHTML = groups.map(([title, sub, items, kick], i) => items.length
+    ? rowHtml(`g${i}`, title, sub, items.slice(0, 14).map(f => card(f, kick && kick(f))).join(""))
+    : `<div class="row"><div class="rowhead"><div><h3>${esc(title)}</h3><p class="nodeals">Nothing here${esc(where)} today.</p></div></div></div>`).join("");
   hideBrokenImages($("rows"));
   $("rows").querySelectorAll(".arrows button").forEach(b => b.addEventListener("click", () => {
     const sc = document.getElementById(b.dataset.for);
@@ -386,41 +369,26 @@ function rowHtml(id, title, sub, cards) {
     <div class="scroller" id="${id}" tabindex="0">${cards}</div></div>`;
 }
 
-function browse() {
-  const q = $("q").value.trim().toLowerCase(), month = $("month").value, trip = $("trip").value;
-  const max = Number($("max").value) || Infinity, sort = $("sort").value;
-  const list = view().filter(f =>
-    (!q || `${f.city} ${f.country} ${f.dest}`.toLowerCase().includes(q)) &&
-    (!month || monthKey(f.depart) === month) && (!trip || f.trip === trip) && f.price <= max);
-  list.sort({deal: bigDiscount, price: byPrice, date: (a, b) => (a.depart || "").localeCompare(b.depart || "")}[sort]);
-  $("grid").innerHTML = list.length ? list.slice(0, shown).map(f => card(f)).join("") : `<div class="empty">No deals match these filters.</div>`;
-  hideBrokenImages($("grid"));
-  $("count").textContent = `Showing ${Math.min(shown, list.length)} of ${list.length} ${list.length === 1 ? "deal" : "deals"}`;
-  $("moreBox").hidden = list.length <= shown;
-}
-
-function renderAll() { hero(); stats(); rows(); browse(); drawMap(); }
+function renderAll() { hero(); stats(); rows(); drawMap(); }
 
 function start(data) {
   D = data || {}; fares = (D.fares || []).filter(f => f && f.price);
   if (D.updated) $("updated").textContent = "Updated " + new Date(D.updated).toLocaleDateString("en-CA", {weekday: "short", month: "short", day: "numeric"});
   const deals = fares.filter(f => f.deal);
-  for (const k of [...new Set(deals.map(f => monthKey(f.depart)).filter(Boolean))].sort())
-    $("month").insertAdjacentHTML("beforeend", `<option value="${esc(k)}">${esc(monthName(k))}</option>`);
-  for (const t of ["weekend", "1 week", "2 weeks"].filter(t => deals.some(f => f.trip === t)))
-    $("trip").insertAdjacentHTML("beforeend", `<option value="${esc(t)}">${t === "weekend" ? "Weekend" : esc(t)}</option>`);
-  [...$("max").options].slice(1).forEach(o => { o.value = o.textContent; o.textContent = "Under " + money(Number(o.textContent)); });
-  try { $("nonstopOnly").checked = localStorage.getItem("yhz-nonstop") === "1"; } catch (e) {}
+  $("region").innerHTML = `<option value="">All destinations (${new Set(deals.map(f => f.dest)).size} ${new Set(deals.map(f => f.dest)).size === 1 ? "deal" : "deals"})</option>` +
+    CONTINENTS.filter(([id]) => fares.some(f => continentOf(f) === id)).map(([id, name]) => {
+      const n = new Set(deals.filter(f => continentOf(f) === id).map(f => f.dest)).size;
+      return `<option value="${id}">${esc(name)} (${n} ${n === 1 ? "deal" : "deals"})</option>`;
+    }).join("");
+  const fromHash = () => { const h = location.hash.slice(1); $("region").value = [...$("region").options].some(o => o.value === h) ? h : ""; };
+  fromHash();
   renderAll();
   const ro = new ResizeObserver(drawMap); ro.observe($("map"));
-  $("nonstopOnly").addEventListener("change", () => {
-    try { localStorage.setItem("yhz-nonstop", nonstopOnly() ? "1" : "0"); } catch (e) {}
-    shown = 24; renderAll();
+  $("region").addEventListener("change", () => {
+    history.replaceState(null, "", region() ? "#" + region() : location.pathname + location.search);
+    renderAll();
   });
-  for (const id of ["q", "month", "trip", "max", "sort"]) $(id).addEventListener("input", () => { shown = 24; browse(); });
-  $("more").addEventListener("click", () => { shown += 24; browse(); });
-  const target = location.hash && document.getElementById(location.hash.slice(1));
-  if (target) target.scrollIntoView();
+  addEventListener("hashchange", () => { fromHash(); renderAll(); });
 }
 
 if (window.DEALS_DATA) start(window.DEALS_DATA);

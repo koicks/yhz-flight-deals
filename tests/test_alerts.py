@@ -73,6 +73,14 @@ class TestAlerts(unittest.TestCase):
             self.assertIn("45% off", body["title"])
             self.assertEqual(body["actions"][0]["url"], "https://site/")
 
+    def test_push_summarises_extra_deals(self):
+        deals = [deal(f"A{i}|1 week", 300 + i, 60) for i in range(7)]
+        msgs = A.build_pushes(deals, "https://site/", "t")
+        self.assertEqual(len(msgs), A.PUSH_MAX + 1)
+        self.assertEqual(msgs[-1]["title"], "2 more deals from Halifax")
+        self.assertIn("A5 $305", msgs[-1]["message"])
+
+
 class TestAgeAndTrend(unittest.TestCase):
     def test_deal_age(self):
         ev = [deal("LHR|1 week", 400, 45), {**deal("YUL|1 week", 300, 10), "deal": False}]

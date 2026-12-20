@@ -39,6 +39,15 @@ def rotate_month(today: date) -> int:
     return (today.month - 1 + offset) % 12 + 1
 
 
+def plan_period_key(today: date, renewal_day: int) -> str:
+    """Local search count key for the SerpApi plan period (which renews on
+    `renewal_day` of each month, not on the 1st): the month the period started in."""
+    if today.day >= renewal_day:
+        return today.strftime("%Y-%m")
+    prev = date(today.year - (today.month == 1), (today.month - 2) % 12 + 1, 1)
+    return prev.strftime("%Y-%m")
+
+
 def paced_budget(acct: dict, today: date, per_run: int) -> tuple[int, str]:
     """How many searches this run may use, so the plan never runs out before it renews.
 
@@ -113,7 +122,9 @@ def main(argv=None) -> int:
     insights = load_json(DATA / "insights.json", {})
     dates = load_json(DATA / "dates.json", {})
     usage = load_json(DATA / "usage.json", {})
-    month_key = today.strftime("%Y-%m")
+    # Counted per SerpApi plan period (renews on the 20th), so the backup cap
+    # matches the real quota if the account check ever fails.
+    month_key = plan_period_key(today, cfg.get("plan_renewal_day", 1))
     used = usage.get(month_key, 0)
 
     per_run = args.dates_only or args.checks_only or cfg["max_searches_per_run"]
@@ -176,6 +187,8 @@ def main(argv=None) -> int:
                         ins.update(checked=today.isoformat(), depart=f["depart"], **{"return": f["return"]})
                         insights[f["key"]] = ins
                         print(f"Price check {f['key']}: {ins}")
+                    else:
+                        print(f"Price check {f['key']}: Google returned no price insights")
                 except serpapi.SerpApiError as e:
                     used += 1
                     errors.append(f"price check {f['key']}: {e}")
@@ -252,7 +265,7 @@ def main(argv=None) -> int:
     }
     save_json(SITE_DATA / "deals.json", page, indent=None)
     n_deals = sum(f["deal"] for f in evaluated)
-    print(f"Wrote {len(evaluated)} fares ({n_deals} deals). Searches used in {month_key}: {used}")
+    print(f"Wrote {len(evaluated)} fares ({n_deals} deals). Searches used in the plan period from {month_key}: {used}")
     return 1 if errors and not fares else 0
 
 

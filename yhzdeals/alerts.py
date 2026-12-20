@@ -137,6 +137,14 @@ def build_pushes(deals: list[dict], site_url: str, topic: str) -> list[dict]:
         if site_url:
             msg["actions"] = [{"action": "view", "label": "All deals", "url": site_url}]
         out.append(msg)
+    extra = deals[PUSH_MAX:]
+    if extra:  # every deal gets marked as alerted, so the rest go in one summary push
+        names = ", ".join(f"{f['city']} {_money(f['price'])}" for f in extra[:8])
+        out.append({"topic": topic,
+                    "title": f"{len(extra)} more deal{'s' if len(extra) != 1 else ''} from Halifax",
+                    "message": names + (" and more" if len(extra) > 8 else "") + ".",
+                    "tags": ["airplane"],
+                    "click": site_url or "https://www.google.com/travel/flights"})
     return out
 
 
@@ -150,5 +158,5 @@ def send_push(deals: list[dict], site_url: str) -> bool:
                                      headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=30) as r:
             r.read()
-    print(f"Sent {min(len(deals), PUSH_MAX)} phone alert(s).")  # never print the topic: logs are public
+    print(f"Sent phone alert(s) for {len(deals)} deal(s).")  # never print the topic: logs are public
     return True

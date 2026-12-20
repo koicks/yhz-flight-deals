@@ -207,7 +207,7 @@ function csv() {
 
 function start(data) {
   rows = buildRows((data && data.fares) || []);
-  if (data && data.updated) $("sub").textContent = `One row per destination and date pair. Updated ${new Date(data.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})}. Click a column header to sort.`;
+  if (data && data.updated) $("sub").textContent = `One row per destination and date pair. Updated ${new Date(data.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})}. Click a column header to sort.`.replace("m.. ", "m. ");
   for (const name of [...new Set(rows.map(r => r.continent))].sort())
     $("region").insertAdjacentHTML("beforeend", `<option>${esc(name)}</option>`);
   for (const k of [...new Set(rows.map(r => monthKey(r.depart)))].sort())

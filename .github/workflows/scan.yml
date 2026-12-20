@@ -1,0 +1,43 @@
+name: Daily deal scan
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # 7:00 AM Halifax time (AST, UTC-4); 8:00 AM during daylight time
+  workflow_dispatch:        # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run tests
+        run: python -m unittest discover tests
+
+      - name: Scan fares from YHZ
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+        run: python -m yhzdeals.scan
+
+      - name: Save results
+        run: |
+          git config user.name "yhz-deals-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs/data
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Daily scan $(date -u +%F)"
+            git push
+          fi

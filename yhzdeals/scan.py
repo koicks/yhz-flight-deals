@@ -38,6 +38,28 @@ def rotate_month(today: date) -> int:
     return (today.month - 1 + offset) % 12 + 1
 
 
+def paced_budget(acct: dict, today: date, per_run: int) -> tuple[int, str]:
+    """How many searches this run may use, so the plan never runs out before it renews.
+
+    Spreads the searches left evenly over the days until renewal (one run a day).
+    """
+    left = acct.get("total_searches_left")
+    if left is None:
+        left = acct.get("plan_searches_left")
+    if left is None:
+        return per_run, "account info missing; using normal budget"
+    renew = acct.get("plan_renewal_date")
+    try:
+        renew_d = date.fromisoformat(str(renew)[:10])
+    except ValueError:
+        # No renewal date: assume the calendar month.
+        nxt = date(today.year + (today.month == 12), today.month % 12 + 1, 1)
+        renew_d = nxt
+    days = max((renew_d - today).days, 1)
+    budget = max(0, min(per_run, left // days))
+    return budget, f"{left} searches left, {days} day(s) until renewal on {renew_d}"
+
+
 def explore_params(search: dict, cfg: dict, today: date) -> dict:
     month = search.get("month", 0)
     if month == "rotate":
@@ -106,13 +128,18 @@ def main(argv=None) -> int:
             print("Monthly search cap reached; rebuilding from saved data only.")
         else:
             key = serpapi.get_api_key()
+            try:
+                paced, why = paced_budget(serpapi.account(key), today, per_run)
+                print(f"SerpApi: {why}; this run may use {paced}")
+                budget = min(budget, paced)
+            except Exception as e:  # account check is best-effort
+                print(f"Could not read SerpApi account ({e}); using local cap", file=sys.stderr)
             if args.checks_only:
                 searches = []
                 fares = load_json(DATA / "latest.json", [])
             for s, p in searches:
-                if budget <= cfg["price_checks_per_run"] and fares:
-                    break  # keep room for price checks
-                if budget <= 0:
+                if budget <= 0:  # explores come first; whatever is left goes to price checks
+                    print("Search budget used up for today; skipping the remaining searches.")
                     break
                 try:
                     data = serpapi.search(p, key)
@@ -127,7 +154,7 @@ def main(argv=None) -> int:
                     errors.append(f"{s['label']}: {e}")
                     print("ERROR", s["label"], e, file=sys.stderr)
 
-            if not args.checks_only:
+            if not args.checks_only and fares:
                 fares = D.cheapest_per_route(fares)
                 D.update_history(history, fares, today, cfg["keep_history_days"])
 

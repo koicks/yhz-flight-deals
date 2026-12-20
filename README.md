@@ -11,7 +11,7 @@ Cheap flights out of Halifax Stanfield (YHZ), found daily from Google Flights da
 5. **Deals.** A fare is a deal only when it is **at least 25% under its usual price** and, if Google gave a typical range, **below the bottom of it**. Only deals are shown on the site.
 6. **Website.** `docs/index.html` groups deals by continent (nonstop deals, biggest discounts, cheapest by month, weekend getaways, week-long trips), with a nonstop-only switch and a search.
 
-Budget: 7 searches a day, roughly 217 a month, inside SerpApi's free 250. A hard cap (`monthly_search_cap` in `config.json`) stops scanning if it's ever reached.
+Budget: 7 searches a day, roughly 217 a month, inside SerpApi's free 250. Before each run the scanner asks SerpApi (free call) how many searches are left and when the plan renews, and spreads what's left evenly over the remaining days, so it slows down instead of running out. If nothing is left, it skips searching and just rebuilds the page from saved data. A local cap (`monthly_search_cap` in `config.json`) is a backup if the account check fails.
 
 To learn usual prices faster, run **Actions → Daily deal scan → Run workflow** with "checks_only" set to a number (e.g. 30). That spends that many searches on price checks only. SerpApi's free plan allows 50 searches an hour.
 

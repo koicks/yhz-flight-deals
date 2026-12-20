@@ -56,3 +56,10 @@ def search(params: dict, api_key: str, retries: int = 2, timeout: int = 90) -> d
 def _is_empty_result(msg: str) -> bool:
     # SerpApi reports "no results" as an error string; treat it as an empty result.
     return "hasn't returned any results" in msg or "no results" in msg.lower()
+
+
+def account(api_key: str, timeout: int = 30) -> dict:
+    """SerpApi account status. Free: does not count against the search quota."""
+    url = "https://serpapi.com/account.json?" + urllib.parse.urlencode({"api_key": api_key})
+    with urllib.request.urlopen(url, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))

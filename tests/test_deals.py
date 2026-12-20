@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 from yhzdeals import deals as D
-from yhzdeals.scan import rotate_month
+from yhzdeals.scan import rotate_month, paced_budget
 
 CFG = json.loads((Path(__file__).resolve().parent.parent / "config.json").read_text())
 
@@ -119,6 +119,18 @@ class TestDeals(unittest.TestCase):
         out = {f["dest"]: f for f in D.evaluate(wk, {"routes": {}}, ins, self.today, CFG["deal_rules"])}
         self.assertEqual(out["LHR"]["key"], "LHR|weekend")
         self.assertTrue(out["LHR"]["deal"])
+
+    def test_paced_budget(self):
+        today = date(2026, 12, 20)
+        # plenty left: normal 7
+        self.assertEqual(paced_budget({"total_searches_left": 203, "plan_renewal_date": "2027-01-20"}, today, 7)[0], 6)
+        self.assertEqual(paced_budget({"total_searches_left": 250, "plan_renewal_date": "2027-01-20"}, today, 7)[0], 7)
+        # nearly out: slows down, never negative
+        self.assertEqual(paced_budget({"total_searches_left": 10, "plan_renewal_date": "2026-12-25"}, today, 7)[0], 2)
+        self.assertEqual(paced_budget({"total_searches_left": 0, "plan_renewal_date": "2026-12-25"}, today, 7)[0], 0)
+        # no renewal date: calendar month
+        self.assertEqual(paced_budget({"plan_searches_left": 24, "plan_renewal_date": None}, today, 7)[0], 2)
+        self.assertEqual(paced_budget({}, today, 7)[0], 7)
 
     def test_history_pruned(self):
         h = {"routes": {"A|1 week": {"city": "A", "country": "", "prices": {"2020-01-01": 1}}}}

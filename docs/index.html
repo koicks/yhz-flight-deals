@@ -246,6 +246,7 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
 <body>
 <header class="top"><div class="wrap">
   <div class="logo"><b>YHZ</b> Flight Deals</div>
+  <nav class="tabs" aria-label="Views"><a href="./" class="on" aria-current="page">Deals Summary</a><a href="table.html">Deals Table</a></nav>
   <small id="updated">Cheap flights from Halifax</small>
 </div></header>
 
@@ -259,12 +260,11 @@ html{scroll-padding-top:80px;scroll-behavior:smooth}
   </div>
 </div></section>
 
-<nav class="cnav" aria-label="Choose a destination and view"><div class="wrap">
+<div class="stats"><div class="wrap" id="stats"></div></div>
+<nav class="cnav" aria-label="Choose a destination"><div class="wrap">
   <label class="regionsel" for="region">Deals to</label>
   <select id="region"><option value="">All destinations</option></select>
-  <div class="views"><a href="./" class="on" aria-current="page">Deals Summary</a><a href="table.html">Deals Table</a></div>
 </div></nav>
-<div class="stats"><div class="wrap" id="stats"></div></div>
 <div class="wrap" id="notice"></div>
 
 <main class="wrap" id="rows"></main>

@@ -23,6 +23,9 @@ h1{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
 .logo b{background:var(--accent);padding:0 7px;border-radius:5px}
+.tabs{display:flex;gap:6px}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:#ffffff22}
 .vbar{border-bottom:1px solid var(--line)}
 .vbar .wrap{display:flex;justify-content:end;padding-top:10px;padding-bottom:10px}
 .views{display:flex;gap:6px}
@@ -66,8 +69,8 @@ td a{color:var(--ink);font-weight:600}
 <body>
 <header class="top"><div class="wrap">
   <a class="logo" href="./"><b>YHZ</b> Flight Deals</a>
+  <nav class="tabs" aria-label="Views"><a href="./">Deals Summary</a><a href="table.html" class="on" aria-current="page">Deals Table</a></nav>
 </div></header>
-<nav class="vbar" aria-label="Views"><div class="wrap"><div class="views"><a href="./">Deals Summary</a><a href="table.html" class="on" aria-current="page">Deals Table</a></div></div></nav>
 
 <main class="wrap">
   <div class="head">

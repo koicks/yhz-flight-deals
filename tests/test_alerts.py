@@ -71,7 +71,7 @@ class TestAlerts(unittest.TestCase):
             self.assertEqual(req.full_url, "https://ntfy.sh")
             self.assertEqual(body["topic"], "secret-topic")
             self.assertIn("45% off", body["title"])
-            self.assertEqual(body["actions"][0]["url"], "https://site/")
+            self.assertEqual([a["url"] for a in body["actions"]], ["https://site/#deal-lhr", "https://site/"])
 
     def test_push_summarises_extra_deals(self):
         deals = [deal(f"A{i}|1 week", 300 + i, 60) for i in range(7)]

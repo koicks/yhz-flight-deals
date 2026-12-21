@@ -135,8 +135,7 @@ def build_pushes(deals: list[dict], site_url: str, topic: str) -> list[dict]:
                "tags": ["airplane"],
                "click": f.get("google_flights_url") or site_url}
         if site_url:
-            msg["actions"] = [{"action": "view", "label": "Details and dates", "url": f"{site_url}#deal-{f['dest'].lower()}"},
-                              {"action": "view", "label": "All deals", "url": site_url}]
+            msg["actions"] = [{"action": "view", "label": "All deals", "url": site_url}]
         out.append(msg)
     extra = deals[PUSH_MAX:]
     if extra:  # every deal gets marked as alerted, so the rest go in one summary push

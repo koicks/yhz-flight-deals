@@ -4,9 +4,280 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>YHZ flight deals table</title>
-<!-- The table is now part of the main page. This keeps old links and home-screen icons working. -->
-<meta http-equiv="refresh" content="0; url=./#table">
-<script>location.replace("./#table");</script>
+<meta name="claude:search" content="A sortable table of every current flight deal from Halifax, one row per destination and date pair, with columns for price, usual price and percent off. Filter by continent, nonstop or minimum discount, and download as CSV. Like a spreadsheet of cheap flights.">
+<meta name="theme-color" content="#0b3954">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="YHZ Deals">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0a1620);--panel:light-dark(#f1f5f8,#122230);--ink:light-dark(#0e1b24,#e9eff3);
+  --muted:light-dark(#566673,#9db0bd);--line:light-dark(#dbe3e9,#21354480);
+  --sea:#0b3954;--accent:#ff5e3a;--accent-ink:light-dark(#c63a17,#ff8a6b);--green:light-dark(#137a48,#5fdc9b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1400px;margin:0 auto;padding:0 18px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{background:var(--sea);color:#fff}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
+.logo b{background:var(--accent);padding:0 7px;border-radius:5px}
+.tabs{display:flex;gap:6px;margin-left:auto}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:#ffffff22}
+.vbar{border-bottom:1px solid var(--line)}
+.vbar .wrap{display:flex;justify-content:end;padding-top:10px;padding-bottom:10px}
+.views{display:flex;gap:6px}
+.views a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--sea);font-weight:700;font-size:15px;color:var(--ink)}
+.views a.on{background:var(--sea);color:#fff}
+@media(max-width:560px){.vbar .wrap{justify-content:stretch}.views{width:100%}.views a{flex:1;justify-content:center}}
+.tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:#ffffff22}
+.head{padding:22px 0 8px}
+.head h1{font-size:clamp(32px,5vw,44px)}
+.head p{margin:4px 0 0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:14px 0 10px}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+.bar select,.bar input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink)}
+.chk{flex-direction:row !important;align-items:center;gap:8px !important;font-size:16px !important;color:var(--ink) !important;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:#1fa463}
+.bar button{font:inherit;font-weight:700;min-height:44px;padding:0 16px;border-radius:9px;border:2px solid var(--sea);background:transparent;color:var(--ink);cursor:pointer}
+.count{color:var(--muted);font-size:14px;margin-bottom:8px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px;white-space:nowrap}
+th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--line)}
+th{position:sticky;top:0;background:var(--panel);font-size:13px;color:var(--muted);font-weight:700;z-index:1}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center;min-height:28px}
+th button:focus-visible{outline:2px solid var(--accent)}
+th[aria-sort] button{color:var(--ink)}
+th .arrow{font-size:11px;width:10px}
+td.num,th.num{text-align:right}
+tbody tr:hover{background:var(--panel)}
+.pct{font-weight:700;color:var(--accent-ink)}
+.ns{color:var(--green);font-weight:700}
+.dim{color:var(--muted)}
+.city{font-weight:700}
+td a{color:var(--ink);font-weight:600}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:5px;background:var(--panel)}
+.pill.y{color:var(--green)}
+.pill.new{background:var(--accent);color:#fff}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.fine{color:var(--muted);font-size:13px;margin:14px 0 40px}
+@media(max-width:560px){.logo{font-size:20px;white-space:nowrap}.tabs{gap:2px}.tabs a{font-size:14px;padding:6px 8px;white-space:nowrap}}
+.refresh{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.refresh:hover{background:#ffffff2a}
+.refresh svg{width:20px;height:20px}
+.refresh.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.refresh.spin svg{animation:none;opacity:.5}}
+@media(max-width:440px){.logo .full{display:none}}
+</style>
+<script>
+// Older Safari (before iOS 17.5) ignores CSS light-dark(): swap in plain colours there.
+if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) {
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+  for (const s of document.querySelectorAll("style"))
+    s.textContent = s.textContent.replace(/light-dark\(\s*([^,()]+?)\s*,\s*([^,()]+?)\s*\)/g, (_, a, b) => dark ? b : a);
+}
+</script>
 </head>
-<body><p><a href="./#table">Open the deals table</a></p></body>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="./"><b>YHZ</b><span class="full"> Flight Deals</span></a>
+  <nav class="tabs" aria-label="Views"><a href="./">Deals Summary</a><a href="table.html" class="on" aria-current="page">Deals Table</a></nav>
+  <button type="button" class="refresh" id="refresh" aria-label="Refresh deals" title="Refresh deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+</div></header>
+
+<main class="wrap">
+  <div class="head">
+    <h1>Every deal, one table</h1>
+    <p id="sub">One row per destination and date pair. Click a column header to sort.</p>
+  </div>
+  <div class="bar">
+    <label>Search<input type="search" id="q" placeholder="City, country or airline"></label>
+    <label>Continent<select id="region"><option value="">All continents</option></select></label>
+    <label>At least<select id="minpct"><option value="0">Any % off</option><option value="25">25% off</option><option value="30">30% off</option><option value="40">40% off</option><option value="50">50% off</option></select></label>
+    <label>Leaving in<select id="month"><option value="">Any month</option></select></label>
+    <label class="chk"><input type="checkbox" id="nonstop"> Nonstop only</label>
+    <button id="csv" type="button">Download CSV</button>
+  </div>
+  <div class="count" id="count"></div>
+  <div class="scroll"><table id="tbl"><thead><tr id="hdr"></tr></thead><tbody id="body"></tbody></table></div>
+  <p class="fine">Prices are round trips for one adult in CAD, as Google Flights showed them on the scan date. Rows marked "other dates" come from Google's date grid for the same trip length; their airline, stops and flight time are from the original dates and may differ. Flight time is the outbound flight, including layovers. Bag info is what the airline's cheapest fare usually includes. Always confirm on Google Flights.</p>
+</main>
+
+<script src="continents.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => n == null ? "" : "$" + Math.round(n).toLocaleString("en-CA");
+const day = s => s ? new Date(s + "T12:00:00").toLocaleDateString("en-CA", {weekday: "short", month: "short", day: "numeric", year: "numeric"}) : "";
+const monthKey = s => s ? s.slice(0, 7) : "";
+const monthName = k => { const [y, m] = k.split("-").map(Number); return new Date(y, m - 1, 1).toLocaleDateString("en-CA", {month: "long", year: "numeric"}); };
+const safeUrl = u => typeof u === "string" && u.startsWith("https://www.google.com/") ? u : null;
+const contName = id => (CONTINENTS.find(c => c[0] === id) || [, ""])[1];
+const stopsTxt = n => n === 0 ? "Nonstop" : n === 1 ? "1 stop" : n != null ? n + " stops" : "";
+const hrs = m => m ? Math.floor(m / 60) + "h " + String(m % 60).padStart(2, "0") + "m" : "";
+const carry = b => !b || b.carry_on == null ? "Check" : b.carry_on ? "Included" : "Extra";
+
+// [key, label, numeric?, value for sorting]
+const COLS = [
+  ["city", "Destination", false, r => r.city],
+  ["pct", "% off", true, r => r.pct],
+  ["price", "Price", true, r => r.price],
+  ["usual", "Usual", true, r => r.usual],
+  ["saved", "You save", true, r => r.usual - r.price],
+  ["depart", "Depart", false, r => r.depart],
+  ["ret", "Return", false, r => r.ret],
+  ["nights", "Nights", true, r => r.nights],
+  ["stops", "Stops", true, r => r.stops ?? 9],
+  ["dur", "Flight time", true, r => r.dur ?? 99999],
+  ["airline", "Airline", false, r => r.airline],
+  ["carry", "Carry-on", false, r => carry(r.bags)],
+  ["country", "Country", false, r => r.country],
+  ["continent", "Continent", false, r => r.continent],
+  ["listed", "Listed", true, r => r.listed ?? 999],
+  ["source", "Found by", false, r => r.source],
+  ["link", "", false, r => 0],
+];
+let rows = [], sortKey = "pct", sortDir = -1;
+try { const s = JSON.parse(localStorage.getItem("yhz-table-sort") || "null"); if (s && COLS.some(c => c[0] === s.k)) { sortKey = s.k; sortDir = s.d; } } catch (e) {}
+
+function buildRows(fares) {
+  const out = [], seen = new Set();
+  const add = (f, d, src) => {
+    const k = `${f.dest}|${d.depart}|${d.return}`;
+    if (seen.has(k)) return;
+    seen.add(k);
+    out.push({
+      city: f.city, country: f.country, dest: f.dest, continent: contName(continentOf(f)),
+      depart: d.depart, ret: d.return, nights: f.nights, price: d.price, usual: f.usual_price,
+      pct: Math.round((f.usual_price - d.price) / f.usual_price * 100),
+      stops: f.stops, airline: f.airline, bags: f.bags, source: src, listed: f.days_listed, dur: f.duration_min,
+      approx: src !== "Daily scan" || !!f.details_from_other_dates, url: safeUrl(d.google_flights_url),
+    });
+  };
+  for (const f of fares.filter(f => f.deal && f.usual_price)) {
+    add(f, {depart: f.depart, return: f.return, price: f.price, google_flights_url: f.google_flights_url},
+        f.details_from_other_dates ? "Other dates" : "Daily scan");
+    for (const d of f.other_dates || []) add(f, d, "Other dates");
+  }
+  return out;
+}
+
+function filtered() {
+  const q = $("q").value.trim().toLowerCase(), reg = $("region").value, min = Number($("minpct").value) || 0;
+  const month = $("month").value, ns = $("nonstop").checked;
+  return rows.filter(r =>
+    (!q || `${r.city} ${r.country} ${r.dest} ${r.airline}`.toLowerCase().includes(q)) &&
+    (!reg || r.continent === reg) && r.pct >= min && (!month || monthKey(r.depart) === month) && (!ns || r.stops === 0));
+}
+
+function sorted(list) {
+  const col = COLS.find(c => c[0] === sortKey), get = col[3];
+  return [...list].sort((a, b) => {
+    const x = get(a), y = get(b);
+    const c = col[2] ? x - y : String(x).localeCompare(String(y));
+    return c * sortDir || b.pct - a.pct || a.price - b.price;
+  });
+}
+
+function header() {
+  $("hdr").innerHTML = COLS.map(([k, label, num]) => {
+    if (!label) return `<th></th>`;
+    const on = k === sortKey;
+    return `<th class="${num ? "num" : ""}"${on ? ` aria-sort="${sortDir > 0 ? "ascending" : "descending"}"` : ""}><button data-k="${k}">${esc(label)}<span class="arrow">${on ? (sortDir > 0 ? "▲" : "▼") : ""}</span></button></th>`;
+  }).join("");
+}
+
+function render() {
+  const list = sorted(filtered());
+  header();
+  $("body").innerHTML = list.length ? list.map(r => `<tr>
+    <td class="city">${esc(r.city)} <span class="dim">${esc(r.dest)}</span></td>
+    <td class="num pct">${esc(r.pct)}%</td>
+    <td class="num"><b>${money(r.price)}</b></td>
+    <td class="num dim">${money(r.usual)}</td>
+    <td class="num">${money(r.usual - r.price)}</td>
+    <td>${esc(day(r.depart))}</td>
+    <td>${esc(day(r.ret))}</td>
+    <td class="num">${esc(r.nights)}</td>
+    <td class="${r.stops === 0 ? "ns" : ""}${r.approx ? " dim" : ""}" ${r.approx ? 'title="From the original dates; may differ on these dates"' : ""}>${esc(stopsTxt(r.stops))}${r.approx ? "*" : ""}</td>
+    <td class="num${r.approx ? " dim" : ""}">${esc(hrs(r.dur))}${r.approx && r.dur ? "*" : ""}</td>
+    <td class="${r.approx ? "dim" : ""}">${esc(r.airline)}${r.approx ? "*" : ""}</td>
+    <td><span class="pill ${carry(r.bags) === "Included" ? "y" : ""}">${esc(carry(r.bags))}</span></td>
+    <td>${esc(r.country)}</td>
+    <td>${esc(r.continent)}</td>
+    <td>${r.listed == null ? "" : r.listed === 0 ? '<span class="pill new">New today</span>' : esc(r.listed + (r.listed === 1 ? " day" : " days"))}</td>
+    <td class="dim">${esc(r.source)}</td>
+    <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Google Flights</a>` : ""}</td>
+  </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">No deals match these filters.</td></tr>`;
+  const dests = new Set(list.map(r => r.dest)).size;
+  $("count").textContent = `${list.length} date pair${list.length === 1 ? "" : "s"} across ${dests} destination${dests === 1 ? "" : "s"}${list.some(r => r.approx) ? " · * airline, stops and flight time are from other dates" : ""}`;
+}
+
+function csv() {
+  const list = sorted(filtered());
+  const head = ["Destination","Airport","Country","Continent","Depart","Return","Nights","Price CAD","Usual CAD","% off","Save CAD","Stops","Flight time","Airline","Carry-on","Days listed","Found by","Google Flights"];
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [head.map(q).join(",")].concat(list.map(r => [r.city, r.dest, r.country, r.continent, r.depart, r.ret, r.nights, r.price, r.usual, r.pct, r.usual - r.price, stopsTxt(r.stops), hrs(r.dur), r.airline, carry(r.bags), r.listed ?? "", r.source, r.url || ""].map(q).join(",")));
+  const blob = new Blob(["\ufeff" + lines.join("\r\n")], {type: "text/csv;charset=utf-8"});  // BOM so Excel reads accents
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `yhz-deals-${new Date().toLocaleDateString("en-CA")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function start(data) {
+  rows = buildRows((data && data.fares) || []);
+  if (data && data.updated) $("sub").textContent = `One row per destination and date pair. Updated ${new Date(data.updated).toLocaleString("en-CA", {weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit"})}. Click a column header to sort.`.replace("m.. ", "m. ");
+  for (const name of [...new Set(rows.map(r => r.continent))].sort())
+    $("region").insertAdjacentHTML("beforeend", `<option>${esc(name)}</option>`);
+  for (const k of [...new Set(rows.map(r => monthKey(r.depart)))].sort())
+    $("month").insertAdjacentHTML("beforeend", `<option value="${esc(k)}">${esc(monthName(k))}</option>`);
+  $("hdr").addEventListener("click", e => {
+    const b = e.target.closest("button[data-k]");
+    if (!b) return;
+    const k = b.dataset.k, col = COLS.find(c => c[0] === k);
+    if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = col[2] && k !== "stops" && k !== "price" && k !== "nights" ? -1 : 1; }
+    try { localStorage.setItem("yhz-table-sort", JSON.stringify({k: sortKey, d: sortDir})); } catch (e) {}
+    render();
+  });
+  for (const id of ["q", "region", "minpct", "month", "nonstop"]) $(id).addEventListener("input", render);
+  $("csv").addEventListener("click", csv);
+  render();
+}
+
+if (window.DEALS_DATA) start(window.DEALS_DATA);
+else fetch("data/deals.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(() => {
+  $("count").textContent = "Couldn't load today's deals. Check your connection and tap the refresh button.";
+  $("body").innerHTML = "";
+});
+}
+</script>
+<script>
+// Manual refresh, plus an automatic one when the home-screen app comes back
+// after 30+ minutes in the background (phones resume it without reloading).
+{
+  const b = document.getElementById("refresh");
+  const reload = () => { b.classList.add("spin"); b.disabled = true; location.reload(); };
+  b.addEventListener("click", reload);
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000) reload();
+  });
+  addEventListener("pageshow", e => { if (e.persisted) reload(); });
+}
+</script>
+</body>
 </html>

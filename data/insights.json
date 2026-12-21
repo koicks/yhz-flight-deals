@@ -414,5 +414,16 @@
   "checked": "2026-12-20",
   "depart": "2027-01-14",
   "return": "2027-01-20"
+ },
+ "YYZ|1 week": {
+  "lowest_price": 183,
+  "price_level": "typical",
+  "typical_low": 125,
+  "typical_high": 275,
+  "history_median": 230,
+  "history_points": 62,
+  "checked": "2026-12-21",
+  "depart": "2027-02-19",
+  "return": "2027-02-25"
  }
 }

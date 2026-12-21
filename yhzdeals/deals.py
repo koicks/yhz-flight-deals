@@ -7,7 +7,7 @@ from __future__ import annotations
 import math
 import statistics
 import urllib.parse
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 TRIP_BUCKETS = {1: "weekend", 2: "1 week", 3: "2 weeks"}
 
@@ -98,12 +98,15 @@ def cheapest_per_route(fares: list[dict]) -> list[dict]:
 #   Porter Basic: personal item only, carry-on to/from Europe and Africa.
 #     flyporter.com "Our Fare Options"
 #   Flair: personal item only; carry-on and checked bags extra.
+#   Air Transat Eco Budget: personal item only, carry-on to/from Europe and
+#     Africa. airtransat.com "Our fare classes"
 # None of these include a checked bag in the cheapest fare.
 BAG_RULES = {
     "Air Canada": lambda long_haul: long_haul,
     "WestJet": lambda long_haul: long_haul,
     "Porter Airlines": lambda long_haul: long_haul,
     "Flair Airlines": lambda long_haul: False,
+    "Air Transat": lambda long_haul: long_haul,
 }
 
 
@@ -161,7 +164,10 @@ def parse_price_insights(data: dict) -> dict | None:
     if not pi:
         return None
     rng = pi.get("typical_price_range") or [None, None]
-    hist = [p[1] for p in (pi.get("price_history") or []) if isinstance(p, list) and len(p) == 2 and p[1]]
+    points = [p for p in (pi.get("price_history") or []) if isinstance(p, list) and len(p) == 2 and p[1]]
+    hist = [p[1] for p in points]
+    series = [[datetime.fromtimestamp(p[0], timezone.utc).date().isoformat(), p[1]]
+              for p in points if isinstance(p[0], (int, float))]
     return {
         "lowest_price": pi.get("lowest_price"),
         "price_level": pi.get("price_level"),
@@ -170,13 +176,17 @@ def parse_price_insights(data: dict) -> dict | None:
         # Google's own day-by-day price for this trip over the last ~2 months
         "history_median": round(statistics.median(hist)) if hist else None,
         "history_points": len(hist),
+        "history": series,  # kept so the site can chart it from day one
     }
 
 
-def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, recheck_days: int = 14) -> list[dict]:
+def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, recheck_days: int = 14,
+                      deal_keys: set[str] | frozenset[str] = frozenset()) -> list[dict]:
     """Choose which fares to spend a google_flights search on.
 
-    Routes never checked (or not recently) come first; nonstops before
+    Current deals (`deal_keys`) whose Google price history we don't have come
+    first, so their charts fill in. Then routes never checked (or not
+    recently): nonstops before
     connections, since those are the most sought after; then the cheapest per
     kilometre, since that is where real deals tend to hide. One per destination.
     """
@@ -184,12 +194,14 @@ def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, re
         return []
     cutoff = (today - timedelta(days=recheck_days)).isoformat()
 
+    def wants_history(f):
+        return f["key"] in deal_keys and "history" not in insight_for(insights, f)
+
     def stale(f):
-        i = insight_for(insights, f)
-        return not i or i.get("checked", "") < cutoff
+        return insight_for(insights, f).get("checked", "") < cutoff or wants_history(f)
 
     cands = [f for f in fares if stale(f) and f.get("depart") and f.get("distance_km")]
-    cands.sort(key=lambda f: (f.get("stops") != 0, f["price"] / max(f["distance_km"], 1)))
+    cands.sort(key=lambda f: (not wants_history(f), f.get("stops") != 0, f["price"] / max(f["distance_km"], 1)))
     picked, seen = [], set()
     for f in cands:
         if f["dest"] in seen:
@@ -207,20 +219,35 @@ def pick_price_checks(fares: list[dict], insights: dict, today: date, n: int, re
 def usual_price(f: dict, history: dict, insights: dict, today: date, rules: dict) -> tuple[float | None, str | None]:
     """Best estimate of what this route normally costs, and where it came from.
 
-    1. Our own daily history for the route (once we have enough days).
-    2. Google's price history for the trip, from a price check.
-    3. The bottom of Google's typical price range, from a price check. (The
-       middle of a wide range like $570-1,100 would overstate the discount.)
+    It is the median daily price over the last `history_window_days` (60). Days
+    before we started scanning a route are filled in from Google, when a price
+    check gave us its view: its own daily price history, or failing that the
+    bottom of its typical range. (The middle of a wide range like $570-1,100
+    would overstate the discount.) Using only our own few days would make any
+    sale that lasts a week "the usual price" and hide it.
+
+    Routes Google knows nothing about need `history_min_days` of our own.
     """
-    median, n = history_baseline(history, f["key"], today, rules["history_window_days"])
-    if median and n >= rules["history_min_days"]:
-        return median, f"our last {n} days of prices"
+    window = rules["history_window_days"]
+    start = (today - timedelta(days=window)).isoformat()
+    own = {d: p for d, p in history.get("routes", {}).get(f["key"], {}).get("prices", {}).items()
+           if start <= d < today.isoformat()}
     ins = insight_for(insights, f)
+    google = source = None
     if ins.get("history_median") and ins.get("history_points", 0) >= 7:
-        return ins["history_median"], "Google's recent price history"
-    if ins.get("typical_low") and ins.get("typical_high"):
-        return ins["typical_low"], "the bottom of Google's typical price range"
-    return None, None
+        google, source = ins["history_median"], "Google's recent price history"
+    elif ins.get("typical_low") and ins.get("typical_high"):
+        google, source = ins["typical_low"], "the bottom of Google's typical price range"
+
+    if google is None:
+        if len(own) < rules["history_min_days"]:
+            return None, None
+        return statistics.median(own.values()), f"our last {len(own)} days of prices"
+    values = list(own.values()) + [p for d, p in ins.get("history") or [] if start <= d < today.isoformat() and d not in own]
+    values += [google] * (window - len(values))
+    if len(own) >= rules["history_min_days"]:
+        source = f"{source} and our last {len(own)} days of prices" if len(own) < window else f"our last {len(own)} days of prices"
+    return statistics.median(values), source
 
 
 def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rules: dict,
@@ -229,11 +256,14 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
 
     A fare is a deal only when it is at least `deal_min_pct` under its usual
     price AND, if Google has given us a typical range, below the bottom of it.
-    Fares with no usual price yet are never deals.
+    Fares with no usual price yet are never deals, and fares that have already
+    departed (saved data from an earlier day) are dropped.
     """
     min_pct = rules["deal_min_pct"] / 100
     out = []
     for f in fares:
+        if f.get("depart") and f["depart"] <= today.isoformat():
+            continue
         f = dict(f)
         _, n = history_baseline(history, f["key"], today, rules["history_window_days"])
         f["history_days"] = n
@@ -251,9 +281,13 @@ def evaluate(fares: list[dict], history: dict, insights: dict, today: date, rule
         f["deal_reason"] = f"{f['pct_below']}% under the usual ${f['usual_price']:,}" if f["deal"] else ""
         f["price_per_km"] = round(f["price"] / f["distance_km"], 3) if f.get("distance_km") else None
         f["bags"] = bag_info(f.get("airline") or "", f.get("lon"))
-        f["other_dates"] = other_dates(f, (dates or {}).get(date_key(f)), min_pct, today, origin, currency,
-                                       google_low=ins.get("typical_low")) if f["deal"] else []
-        if f["other_dates"] and f["other_dates"][0]["price"] < f["price"]:
+        grid = (dates or {}).get(date_key(f)) if f["deal"] else None
+        f["other_dates"] = other_dates(f, grid, min_pct, today, origin, currency, google_low=ins.get("typical_low"))
+        if grid and grid.get("prices"):
+            f["dates_checked"] = grid.get("checked")
+            f["calendar"] = [[p["depart"], p["price"]] for p in grid["prices"] if p["depart"] > today.isoformat()]
+        # Only today's grid may set the headline: an older one can hold a price that is already gone.
+        if f["other_dates"] and f["other_dates"][0]["price"] < f["price"] and grid.get("checked") == today.isoformat():
             f = promote_cheapest_dates(f)
         out.append(f)
     out.sort(key=lambda f: (not f["deal"], -(f["pct_below"] if f["pct_below"] is not None else -999), f["price"]))
@@ -282,7 +316,9 @@ def parse_calendar(data: dict) -> list[dict]:
 
 
 def pick_date_checks(evaluated: list[dict], dates: dict, today: date, n: int, reuse_days: int = 3) -> list[dict]:
-    """New deals (or ones whose date grid is older than `reuse_days`), biggest discount first."""
+    """New deals (or ones whose date grid is older than `reuse_days`), biggest discount first.
+    A grid from an earlier day with a cheaper price than today's fare is checked
+    again right away, to find out whether that cheaper price still exists."""
     if n <= 0:
         return []
     cutoff = (today - timedelta(days=reuse_days)).isoformat()
@@ -291,7 +327,10 @@ def pick_date_checks(evaluated: list[dict], dates: dict, today: date, n: int, re
         if not f["deal"] or not f.get("nights") or not f.get("depart"):
             continue
         k = date_key(f)
-        if k in seen or (dates.get(k, {}).get("checked", "") >= cutoff):
+        grid = dates.get(k, {})
+        checked = grid.get("checked", "")
+        cheaper = any(p["price"] < f["price"] and p["depart"] > today.isoformat() for p in grid.get("prices", []))
+        if k in seen or (checked >= cutoff and not (cheaper and checked < today.isoformat())):
             continue
         seen.add(k)
         picked.append(f)
@@ -352,11 +391,16 @@ def track_deal_age(evaluated: list[dict], seen: dict, today: date) -> dict:
     return seen
 
 
-def add_trends(evaluated: list[dict], history: dict, today: date, days: int = 60) -> None:
-    """Attach the route's daily cheapest price (last `days` days) to each deal, as [[date, price], ...]."""
+def add_trends(evaluated: list[dict], history: dict, today: date, days: int = 60,
+               insights: dict | None = None) -> None:
+    """Attach the route's daily price (last `days` days) to each deal, as [[date, price], ...]:
+    our own scans, with Google's history filling the days before we started."""
     start = (today - timedelta(days=days)).isoformat()
     routes = history.get("routes", {})
     for f in evaluated:
         if f["deal"]:
             prices = routes.get(f["key"], {}).get("prices", {})
-            f["trend"] = [[d, p] for d, p in sorted(prices.items()) if d >= start]
+            first = min(prices, default="9999")
+            merged = {d: p for d, p in insight_for(insights or {}, f).get("history") or [] if d < first}
+            merged.update(prices)
+            f["trend"] = [[d, p] for d, p in sorted(merged.items()) if d >= start]

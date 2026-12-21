@@ -5,6 +5,7 @@ written to disk or logged.
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import time
@@ -47,10 +48,12 @@ def search(params: dict, api_key: str, retries: int = 2, timeout: int = 90) -> d
             last_err = SerpApiError(f"HTTP {e.code}: {body}")
             if e.code in (400, 401, 403):
                 break  # bad request / bad key / out of credits: retrying won't help
-        except (urllib.error.URLError, TimeoutError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            # Dropped connection, timeout or a cut-off/garbled reply. Must not escape as
+            # another error type: that would end the scan and lose the searches already spent.
             last_err = e
         time.sleep(3 * (attempt + 1))
-    raise SerpApiError(str(last_err))
+    raise SerpApiError(str(last_err).replace(api_key, "***"))  # messages end up in public files and logs
 
 
 def _is_empty_result(msg: str) -> bool:

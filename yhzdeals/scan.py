@@ -140,6 +140,8 @@ def main(argv=None) -> int:
 
     fares: list[dict] = []
     errors: list[str] = []
+    old_page = load_json(SITE_DATA / "deals.json", {})
+    used_before = used
     if not args.rebuild:
         if budget <= 0:
             print("Monthly search cap reached; rebuilding from saved data only.")
@@ -176,44 +178,57 @@ def main(argv=None) -> int:
                 D.update_history(history, fares, today, cfg["keep_history_days"])
 
             n_checks = 0 if args.dates_only else budget if args.checks_only else min(cfg["price_checks_per_run"], budget)
-            n_checks_done = 0
-            for f in D.pick_price_checks(fares, insights, today, n_checks):
-                n_checks_done += 1
+            spent = 0
+
+            def price_check(f):
+                nonlocal used, spent
+                used += 1
+                spent += 1
                 try:
-                    data = serpapi.search(flights_params(f, cfg), key)
-                    used += 1
-                    ins = D.parse_price_insights(data)
+                    ins = D.parse_price_insights(serpapi.search(flights_params(f, cfg), key))
                     if ins:
                         ins.update(checked=today.isoformat(), depart=f["depart"], **{"return": f["return"]})
                         insights[f["key"]] = ins
-                        print(f"Price check {f['key']}: {ins}")
+                        print(f"Price check {f['key']}: { {k: v for k, v in ins.items() if k != 'history'} }")
                     else:
+                        # Remember we asked, or the same route would use up a search every day.
+                        insights[f["key"]] = {"history": [], **insights.get(f["key"], {}), "checked": today.isoformat()}
                         print(f"Price check {f['key']}: Google returned no price insights")
                 except serpapi.SerpApiError as e:
-                    used += 1
                     errors.append(f"price check {f['key']}: {e}")
                     print("ERROR price check", f["key"], e, file=sys.stderr)
 
+            def current_deals():
+                return D.evaluate(fares, history, insights, today, cfg["deal_rules"])
+
+            deal_keys = {f["key"] for f in current_deals() if f["deal"]}
+            for f in D.pick_price_checks(fares, insights, today, n_checks, deal_keys=deal_keys):
+                price_check(f)
+
             # Date grids for new deals: every other departure date still at a deal price.
-            n_dates = budget if args.dates_only else min(cfg.get("date_checks_per_run", 0), budget - n_checks_done)
+            n_dates = budget if args.dates_only else min(cfg.get("date_checks_per_run", 0), budget - spent)
             if n_dates > 0 and fares:
-                prelim = D.evaluate(fares, history, insights, today, cfg["deal_rules"])
-                for f in D.pick_date_checks(prelim, dates, today, n_dates):
+                for f in D.pick_date_checks(current_deals(), dates, today, n_dates):
                     start, end = D.calendar_window(f, today)
+                    used += 1
+                    spent += 1
                     try:
                         data = serpapi.search({
                             "engine": "google_flights_calendar", "departure_id": cfg["origin"],
                             "arrival_id": f["dest"], "type": 1, "round_trip_days": f["nights"],
                             "date_range_start": start, "date_range_end": end,
                             "currency": cfg["currency"], "gl": cfg["gl"], "hl": cfg["hl"]}, key)
-                        used += 1
                         prices = D.parse_calendar(data)
                         dates[D.date_key(f)] = {"checked": today.isoformat(), "prices": prices}
                         print(f"Date grid {D.date_key(f)}: {len(prices)} dates")
                     except serpapi.SerpApiError as e:
-                        used += 1
                         errors.append(f"date grid {D.date_key(f)}: {e}")
                         print("ERROR date grid", D.date_key(f), e, file=sys.stderr)
+            # Today's share of searches not needed for date grids goes to learning more usual prices.
+            if not (args.checks_only or args.dates_only):
+                for f in D.pick_price_checks(fares, insights, today, budget - spent):
+                    price_check(f)
+
             # forget grids older than 2 weeks
             old = (today - timedelta(days=14)).isoformat()
             dates = {k: v for k, v in dates.items() if v.get("checked", "") >= old}
@@ -231,7 +246,7 @@ def main(argv=None) -> int:
 
     evaluated = D.evaluate(fares, history, insights, today, cfg["deal_rules"], dates, cfg["origin"], cfg["currency"])
     seen = D.track_deal_age(evaluated, load_json(DATA / "deal_seen.json", {}), today)
-    D.add_trends(evaluated, history, today)
+    D.add_trends(evaluated, history, today, insights=insights)
     if not args.rebuild:
         save_json(DATA / "deal_seen.json", seen)
         sent = load_json(DATA / "alerts.json", {})
@@ -252,13 +267,18 @@ def main(argv=None) -> int:
             if delivered:
                 save_json(DATA / "alerts.json", A.mark_sent(sent, to_send, today))
 
+    # "Updated" means when prices were last fetched, so a rebuild from saved data keeps the old time.
+    now = datetime.now(timezone.utc).isoformat(timespec="minutes")
+    searched = used > used_before
     page = {
         "origin": cfg["origin"],
         "currency": cfg["currency"],
-        "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"),
-        "scan_date": today.isoformat(),
+        "updated": now if searched else old_page.get("updated", now),
+        "scan_date": today.isoformat() if searched else old_page.get("scan_date", today.isoformat()),
         "searches_used_this_month": used,
         "search_cap": cfg["monthly_search_cap"],
+        "deal_min_pct": cfg["deal_rules"]["deal_min_pct"],
+        "history_min_days": cfg["deal_rules"]["history_min_days"],
         "routes_tracked": len(history.get("routes", {})),
         "errors": errors,
         "fares": evaluated,

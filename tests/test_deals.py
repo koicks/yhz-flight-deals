@@ -214,6 +214,56 @@ class TestDeals(unittest.TestCase):
             ahead = (m - d.month) % 12
             self.assertTrue(0 <= ahead < 6)
 
+    def _fare(self, price=500, **kw):
+        f = D.parse_explore(EXPLORE, self.search, CFG)[0]
+        return {**f, "price": price, **kw}
+
+    def test_long_sale_stays_a_deal(self):
+        """A sale that lasts longer than history_min_days must not become 'the usual price'."""
+        f, ins = self._fare(500), {"LHR|1 week": {"history_median": 900, "history_points": 61}}
+        history = {"routes": {}}
+        for i in range(10):
+            day = self.today + timedelta(days=i)
+            D.update_history(history, [f], day, 180)
+            out = D.evaluate([f], history, ins, day, CFG["deal_rules"])[0]
+            self.assertTrue(out["deal"], f"stopped being a deal on day {i + 1}")
+        # ... but after a month at that price, it is simply what the route costs.
+        for i in range(10, 32):
+            D.update_history(history, [f], self.today + timedelta(days=i), 180)
+        self.assertFalse(D.evaluate([f], history, ins, self.today + timedelta(days=32), CFG["deal_rules"])[0]["deal"])
+
+    def test_old_grid_does_not_set_headline(self):
+        f, ins = self._fare(500), {"LHR|1 week": {"history_median": 900, "history_points": 61}}
+        grid = {"prices": [{"depart": "2027-02-12", "return": "2027-02-19", "price": 450}]}
+        for checked, price in ((self.today, 450), (self.today - timedelta(days=1), 500)):
+            dates = {"LHR|7": {**grid, "checked": checked.isoformat()}}
+            out = D.evaluate([f], {}, ins, self.today, CFG["deal_rules"], dates)[0]
+            self.assertEqual(out["price"], price)
+            self.assertEqual(out["dates_checked"], checked.isoformat())
+            self.assertEqual(out["calendar"], [["2027-02-12", 450]])
+        # and that old, cheaper grid is worth checking again before the usual 3 days are up
+        self.assertEqual(len(D.pick_date_checks([out], dates, self.today, 2)), 1)
+
+    def test_departed_fares_dropped(self):
+        self.assertEqual(D.evaluate([self._fare()], {}, {}, date(2027, 2, 10), CFG["deal_rules"]), [])
+
+    def test_deal_without_google_history_checked_first(self):
+        fares = D.parse_explore(EXPLORE, self.search, CFG)
+        ins = {"LHR|1 week": {"checked": self.today.isoformat(), "history_median": 900}}
+        pick = lambda **kw: [f["dest"] for f in D.pick_price_checks(fares, ins, self.today, 1, **kw)]
+        self.assertEqual(pick(), ["YYZ"])
+        self.assertEqual(pick(deal_keys={"LHR|1 week"}), ["LHR"])
+        ins["LHR|1 week"]["history"] = []
+        self.assertEqual(pick(deal_keys={"LHR|1 week"}), ["YYZ"])
+
+    def test_google_history_kept_and_charted(self):
+        ins = D.parse_price_insights({"price_insights": {"price_history": [[1797206400, 900], [1797292800, 880]]}})
+        self.assertEqual(ins["history"], [["2026-12-14", 900], ["2026-12-15", 880]])
+        f = {"key": "LHR|1 week", "deal": True}
+        history = {"routes": {"LHR|1 week": {"prices": {"2026-12-15": 500, "2026-12-16": 510}}}}
+        D.add_trends([f], history, self.today, insights={"LHR|1 week": ins})
+        self.assertEqual(f["trend"], [["2026-12-14", 900], ["2026-12-15", 500], ["2026-12-16", 510]])
+
 
 if __name__ == "__main__":
     unittest.main()

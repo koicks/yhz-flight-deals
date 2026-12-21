@@ -2,7 +2,9 @@ name: Daily deal scan
 
 on:
   schedule:
-    - cron: "0 11 * * *"   # 7:00 AM Halifax time (AST, UTC-4); 8:00 AM during daylight time
+    # 6:43 AM Halifax time (AST, UTC-4); 7:43 AM during daylight time. Off the hour on
+    # purpose: GitHub's scheduler is busiest at :00 and runs started then can be very late.
+    - cron: "43 10 * * *"
   workflow_dispatch:        # lets you run it by hand from the Actions tab
     inputs:
       checks_only:
@@ -13,6 +15,12 @@ on:
         description: "Only fetch date grids for this many current deals. Leave blank for a normal scan."
         required: false
         default: ""
+
+      rebuild:
+        description: "Rebuild the site from saved data. Uses no searches and sends no alerts."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -45,8 +53,11 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
           CHECKS_ONLY: ${{ github.event.inputs.checks_only }}
           DATES_ONLY: ${{ github.event.inputs.dates_only }}
+          REBUILD: ${{ github.event.inputs.rebuild }}
         run: |
-          if [ -n "$DATES_ONLY" ]; then
+          if [ "$REBUILD" = "true" ]; then
+            python -m yhzdeals.scan --rebuild
+          elif [ -n "$DATES_ONLY" ]; then
             python -m yhzdeals.scan --dates-only "$DATES_ONLY"
           elif [ -n "$CHECKS_ONLY" ]; then
             python -m yhzdeals.scan --checks-only "$CHECKS_ONLY"

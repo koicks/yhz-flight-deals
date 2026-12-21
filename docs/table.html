@@ -30,7 +30,7 @@ h1{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
 .logo{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:24px;display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none}
 .logo b{background:var(--accent);padding:0 7px;border-radius:5px}
-.tabs{display:flex;gap:6px}
+.tabs{display:flex;gap:6px;margin-left:auto}
 .tabs a{color:#fff;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:8px;min-height:40px;display:flex;align-items:center}
 .tabs a.on{background:#ffffff22}
 .vbar{border-bottom:1px solid var(--line)}
@@ -72,6 +72,13 @@ td a{color:var(--ink);font-weight:600}
 .empty{padding:40px;text-align:center;color:var(--muted)}
 .fine{color:var(--muted);font-size:13px;margin:14px 0 40px}
 @media(max-width:560px){.logo{font-size:20px;white-space:nowrap}.tabs{gap:2px}.tabs a{font-size:14px;padding:6px 8px;white-space:nowrap}}
+.refresh{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.refresh:hover{background:#ffffff2a}
+.refresh svg{width:20px;height:20px}
+.refresh.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.refresh.spin svg{animation:none;opacity:.5}}
+@media(max-width:440px){.logo .full{display:none}}
 </style>
 <script>
 // Older Safari (before iOS 17.5) ignores CSS light-dark(): swap in plain colours there.
@@ -84,8 +91,9 @@ if (!(window.CSS && CSS.supports("color", "light-dark(#000,#fff)"))) {
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="./"><b>YHZ</b> Flight Deals</a>
+  <a class="logo" href="./"><b>YHZ</b><span class="full"> Flight Deals</span></a>
   <nav class="tabs" aria-label="Views"><a href="./">Deals Summary</a><a href="table.html" class="on" aria-current="page">Deals Table</a></nav>
+  <button type="button" class="refresh" id="refresh" aria-label="Refresh deals" title="Refresh deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
 </div></header>
 
 <main class="wrap">
@@ -251,9 +259,24 @@ function start(data) {
 
 if (window.DEALS_DATA) start(window.DEALS_DATA);
 else fetch("data/deals.json", {cache: "no-store"}).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(start).catch(() => {
-  $("count").textContent = "Couldn't load today's deals. Check your connection and refresh the page.";
+  $("count").textContent = "Couldn't load today's deals. Check your connection and tap the refresh button.";
   $("body").innerHTML = "";
 });
+}
+</script>
+<script>
+// Manual refresh, plus an automatic one when the home-screen app comes back
+// after 30+ minutes in the background (phones resume it without reloading).
+{
+  const b = document.getElementById("refresh");
+  const reload = () => { b.classList.add("spin"); b.disabled = true; location.reload(); };
+  b.addEventListener("click", reload);
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 30 * 60 * 1000) reload();
+  });
+  addEventListener("pageshow", e => { if (e.persisted) reload(); });
 }
 </script>
 </body>
